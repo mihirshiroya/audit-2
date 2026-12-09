@@ -11,7 +11,32 @@ type Ref<Extra> = ({ id: string } & Extra) | null;
 export type Severity = 'high' | 'medium' | 'low';
 export type RunStatus = 'queued' | 'running' | 'completed' | 'failed';
 export type FindingStatus =
-  | 'open' | 'under_review' | 'evidence_requested' | 'confirmed_exception' | 'false_positive' | 'escalated' | 'closed';
+  | 'open' | 'under_review' | 'submitted' | 'evidence_requested' | 'confirmed_exception' | 'false_positive'
+  | 'escalated' | 'closed';
+export type ReviewAction = 'submit' | 'approve' | 'return';
+export type ReviewOutcome = 'confirmed_exception' | 'false_positive' | 'escalated';
+
+export interface FindingDecision {
+  id: string;
+  action: 'submitted' | 'approved' | 'returned';
+  actor: { id: string; name: string; role: string };
+  fromStatus: FindingStatus;
+  toStatus: FindingStatus;
+  outcome: ReviewOutcome | null;
+  comment: string;
+  policyVersion: { id: string | null; label: string | null; title: string | null } | null;
+  clauseCode: string | null;
+  citationSource: 'ai_draft' | 'rule_mapping' | null;
+  quoteVerified: boolean;
+  evidenceCount: number;
+  createdAt: string;
+}
+
+export interface FindingDecisionInput {
+  action: ReviewAction;
+  comment: string;
+  outcome?: ReviewOutcome;
+}
 
 export interface RunExecution {
   rule: string;
@@ -101,6 +126,8 @@ export interface FindingDetail extends Omit<FindingRow, 'rule'> {
   lastRun: { id: string; number: number };
   primaryTransactionId: string | null;
   evidence: FindingEvidence[];
+  decisions: FindingDecision[];
+  availableActions: ReviewAction[];
 }
 
 export interface FindingFilterOptions {
@@ -190,6 +217,13 @@ export const detectionApi = {
 
   reviewFinding: async (id: string, review: FindingReview) =>
     (await api.patch<Envelope<FindingDetail>>(`/v1/findings/${encodeURIComponent(id)}`, review)).data.data,
+
+  decideFinding: async (id: string, decision: FindingDecisionInput) => {
+    const response = await api.post<Envelope<FindingDetail>>(
+      `/v1/findings/${encodeURIComponent(id)}/review`, decision,
+    );
+    return { message: response.data.message, finding: response.data.data };
+  },
 
   dashboard: async (signal?: AbortSignal) =>
     (await api.get<Envelope<DashboardData>>('/v1/dashboard', { signal })).data.data,

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.middleware.csrf import CsrfViewMiddleware, get_token
 from django.views.decorators.http import require_GET
@@ -54,7 +55,9 @@ def api_exception_handler(exc, context):
 
 class AuthenticationAttemptThrottle(SimpleRateThrottle):
     scope = "authentication"
-    rate = "10/min"
+
+    def get_rate(self):
+        return settings.AUTH_THROTTLE_RATE
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}

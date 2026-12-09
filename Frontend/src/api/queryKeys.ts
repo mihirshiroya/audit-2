@@ -56,5 +56,10 @@ export const queryKeys = {
     clauses: (policyId: string, version: string, search: string) =>
       ['policies', 'clauses', policyId, version || 'latest', search] as const,
   },
+  reports: {
+    all: ['reports'] as const,
+    list: (engagement: string) => ['reports', 'list', engagement || 'all'] as const,
+    file: (id: string) => ['reports', 'file', id] as const,
+  },
   dashboard: ['dashboard'] as const,
 };

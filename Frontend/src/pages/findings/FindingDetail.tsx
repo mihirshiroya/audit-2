@@ -7,7 +7,9 @@ import { queryKeys } from '../../api/queryKeys';
 import { CitationCard } from '../../components/findings/CitationCard';
 import { EvidenceTable } from '../../components/findings/EvidenceTable';
 import { FINDING_STATUS_LABELS, FINDING_STATUS_TONE, SEVERITY_LABELS, SEVERITY_TONE } from '../../components/findings/labels';
+import { DecisionPanel } from '../../components/findings/DecisionPanel';
 import { ReviewPanel } from '../../components/findings/ReviewPanel';
+import { ReviewTimeline } from '../../components/findings/ReviewTimeline';
 import { RuleCard } from '../../components/findings/RuleCard';
 import { TransactionDetailPanel } from '../../components/transactions/TransactionDetailPanel';
 import { Button } from '../../components/primitives/button';
@@ -111,9 +113,11 @@ export default function FindingDetail() {
             <h2 id="facts-title" className="text-lg font-semibold tracking-tight">Details</h2>
             <Facts finding={data} />
           </section>
+          <ReviewTimeline decisions={data.decisions} />
         </div>
         <aside className="flex min-w-0 flex-col gap-6" aria-label="Rule and review">
           <RuleCard rule={data.rule} thresholds={data.thresholds} />
+          <DecisionPanel key={`decision-${data.updatedAt}`} finding={data} />
           <ReviewPanel key={data.updatedAt} finding={data} />
           {data.primaryTransactionId && (
             <Button type="button" variant="outline" onClick={() => setSelected(data.primaryTransactionId!)}>

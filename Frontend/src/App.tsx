@@ -34,12 +34,13 @@ import TransactionExplorer from './pages/transactions/TransactionExplorer';
 import FindingDetail from './pages/findings/FindingDetail';
 import FindingsList from './pages/findings/FindingsList';
 import Policies from './pages/policies/Policies';
+import Reports from './pages/reports/Reports';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
-const dedicatedPages = new Set(['/dashboard', '/admin', '/engagements', '/audit-logs', '/data', '/transactions', '/findings', '/policies']);
+const dedicatedPages = new Set(['/dashboard', '/admin', '/engagements', '/audit-logs', '/data', '/transactions', '/findings', '/policies', '/reports']);
 const sections = workspaceRoutes.filter(route => !dedicatedPages.has(route.path));
 
 function AppRoutes() {
@@ -75,6 +76,7 @@ function AppRoutes() {
             <Route path="/findings/:id" element={<FindingDetail />} />
           </Route>
           <Route path="/policies" element={<ProtectedRoute anyOf={['run_audit']}><Policies /></ProtectedRoute>} />
+          <Route path="/reports" element={<ProtectedRoute anyOf={['view_reports']}><Reports /></ProtectedRoute>} />
           {sections.map(route => (
             <Route key={route.path} path={route.path} element={
               <ProtectedRoute anyOf={route.anyOf}><WorkspaceSection route={route} /></ProtectedRoute>

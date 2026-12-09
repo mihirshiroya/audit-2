@@ -81,9 +81,6 @@ export function ReviewPanel({ finding }: { finding: FindingDetail }) {
           </Button>
         </div>
       </form>
-      <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-        Approving or rejecting an exception is a Risk Manager decision and arrives with the review workflow.
-      </p>
     </section>
   );
 }
