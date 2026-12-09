@@ -135,28 +135,33 @@ Frontend:
 
 ## Phase 9. First local milestone acceptance (PRD §21)
 
-- [ ] Run the 10,000-row dataset end to end. Record detection time (target under 60 s), recall and false-positive rate for the implemented rules, citation accuracy on the evaluated drafts, and p95 API latency.
-- [ ] Playwright "two-minute demo" E2E: upload → run → investigate a duplicate payment → verify the policy → approve the exception → export the report. Routine tests use mocked Gemini, and a small live Gemini check runs separately.
-- [ ] From a clean checkout: `docker compose up`, migrate, seed (org, demo users, policies, 500-row data), and run the demo. Write the steps and results into the README.
+- [x] Run the 10,000-row dataset end to end with `manage.py benchmark_detection --rows 10000 --out ../docs/benchmarks/phase9-10k.json`. *Check (2026-12-09, seed 7, PostgreSQL 16): detection 3.37 s (target < 60 s), recall 0.974, precision 0.957, false-positive rate 0.1% (230 labeled anomalies, 236 findings), deterministic citation mapping 100% of findings, API p95 93.7 ms over 75 requests (transactions 116 ms, findings 14 ms, dashboard 33 ms), PDF report 0.72 s. All measured targets met; results in [`docs/benchmarks/phase9-10k.json`](benchmarks/phase9-10k.json). Gemini citation accuracy is not measured until a key is configured — run with `--ai-sample 20` (see [SETUP.md §2](SETUP.md#2-gemini-test-call)).*
+- [x] Playwright "two-minute demo" E2E (`e2e/review-report.spec.ts`): upload → run → investigate a duplicate payment → verify the policy → approve the exception → export the report. Routine tests run with Gemini disabled, so the citation falls back to the rule's mapped clause. *Check: `DEMO_PASSWORD=… npx playwright test` → 15 passed in 37.5 s (2026-12-09). The small live Gemini check is the same `--ai-sample` benchmark run and stays pending a key.*
+- [x] From a clean checkout: start PostgreSQL, migrate, `manage.py seed_demo` (demo users, Apex organization, P2P policy, the 500-row fixture and one detection run), then run the demo. Steps and results are in the README ("Run the demo"). *Check: on an empty database, `migrate` + `seed_demo` finished in 1.9 s and raised 14 findings; backend suite 255 passed (2026-12-09). Run natively against PostgreSQL 16 because this sandbox has no Docker daemon; the Compose path uses the same commands through `docker compose exec backend`.*
 
-## Phase 10. Remaining local PRD scope
+## Phase 10. Deterministic audit workflow (remaining local PRD scope, part 1)
 
-Do these in order; each is its own backend + frontend slice.
+These slices only use deterministic code and the existing Django/React patterns (CRUD, state machines, aggregation, file export), so they come first. Each is its own backend + frontend slice.
 
-- [ ] **Remaining rules and ingestion:** XLSX import, R-007 unusual vendor payment, R-008 Benford (only for suitable populations and sample sizes), and full three-way matching. Simulated SAP/Oracle/Dynamics/Tally export mappings.
-- [ ] **Vendor risk page:** vendor history, bank-change timeline and risk indicators (`GET /api/v1/vendors/{id}/risk`).
+- [ ] **Vendor risk page:** vendor history, bank-change timeline and risk indicators (`GET /api/v1/vendors`, `GET /api/v1/vendors/{id}/risk`).
 - [ ] **Investigations:** `Case`, `CaseComment`, `CaseActivity` and evidence attachments, with statuses open → under review → evidence requested → confirmed exception / false positive / escalated → closed. Investigations page with assignment, comments and an activity feed.
-- [ ] **Controls:** `Risk`, `Control`, `RiskControlMapping` and `ControlTest`, with design adequacy kept separate from operating effectiveness, including "not tested" and "insufficient evidence". Controls page with the RCM table and a test-recording form. Map findings to controls.
 - [ ] **Remediation:** `CorrectiveAction` and `RemediationEvidence` with owner, due date, priority, reviewer and closure. Business Owners see only their assignments and submit evidence. Remediation page plus an overdue view.
-- [ ] **ML:** a chronological split with grouped anomalies, features from PRD §10, logistic regression / Isolation Forest / XGBoost, the blended risk score, SHAP top-3 stored per prediction, and PSI and group flag-rate checks. Mandatory-review rules still override ML. SHAP appears on finding detail.
+- [ ] **Controls:** `Risk`, `Control`, `RiskControlMapping` and `ControlTest`, with design adequacy kept separate from operating effectiveness, including "not tested" and "insufficient evidence". Controls page with the RCM table and a test-recording form. Map findings to controls.
+- [ ] **Settings page:** rule thresholds and enable/disable (creates a new rule version). Admin only. (Model configuration moves to Phase 11 with the ML slice.)
+- [ ] **Remaining rules and ingestion:** XLSX import, R-007 unusual vendor payment, R-008 Benford (only for suitable populations and sample sizes), and full three-way matching. Simulated SAP/Oracle/Dynamics/Tally export mappings.
+- [ ] **More report formats:** DOCX (python-docx) and an Excel finding register (openpyxl). (The model risk card section follows the ML slice in Phase 11.)
+
+## Phase 11. ML, AI and background infrastructure (remaining local PRD scope, part 2)
+
+These slices need new runtimes (scikit-learn/XGBoost, embeddings, Redis/Celery, LangGraph) and labeled evaluation sets, so they follow Phase 10.
+
+- [ ] **ML:** a chronological split with grouped anomalies, features from PRD §10, logistic regression / Isolation Forest / XGBoost, the blended risk score, SHAP top-3 stored per prediction, and PSI and group flag-rate checks. Mandatory-review rules still override ML. SHAP appears on finding detail. Add model configuration to the Settings page and the model risk card section to reports.
 - [ ] **AI evaluation page:** confusion matrix, PR curve, and citation and refusal metrics from a 40–60 case labeled RAG gold set.
 - [ ] **RAG v2:** pgvector extension, BGE-small embeddings, retrieve the top 8 and rerank with a cross-encoder to the top 3–5. Compare retrieval with and without the reranker (target hit@5 ≥ 95%).
-- [ ] **More report formats:** DOCX (python-docx) and an Excel finding register (openpyxl), plus the model risk card section.
 - [ ] **Background work:** Redis + Celery for runs and reports (the polling API stays the same), and a Compose profile. Celery Beat for the PRD §FR8 daily, weekly and monthly checks, with idempotency keys, plus in-app notifications.
 - [ ] **Assistant and agents:** LangGraph workflow, read-only FastMCP tools (PRD §11 list) with org scope, row limits and timeouts, a grounded `POST /api/v1/ai/chat`, and `GET /api/v1/ai/runs/{id}/trace`. Assistant page with citations, and an agent workflow page with a React Flow trace.
-- [ ] **Settings page:** rule thresholds and enable/disable (creates a new rule version) and model configuration. Admin only.
 
-## Phase 11. Local release acceptance (PRD §15, §21)
+## Phase 12. Local release acceptance (PRD §15, §21)
 
 - [ ] Security tests: forbidden and cross-organization access, malicious uploads, prompt injection in policy text, sensitive log redaction.
 - [ ] Core test coverage ≥ 70%. CI runs all deterministic tests.
@@ -164,7 +169,7 @@ Do these in order; each is its own backend + frontend slice.
 - [ ] Measure against every PRD §15 target on 10k rows and run the extended 100k benchmark. Publish the results and limitations, including missed targets.
 - [ ] README, architecture diagram, model risk card and demo video.
 
-## Phase 12. Cloud deployment (after local acceptance)
+## Phase 13. Cloud deployment (after local acceptance)
 
 - [ ] Check current hosting costs and quotas. Choose frontend hosting, the Django API and worker, managed PostgreSQL with pgvector, Redis and object storage (`django-storages`).
 - [ ] Hosted secrets, HTTPS, secure cookie and CSRF settings, OAuth redirect URIs, migrations on deploy, backups and a restore test, and health checks.
