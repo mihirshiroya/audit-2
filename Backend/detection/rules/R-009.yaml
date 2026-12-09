@@ -1,0 +1,24 @@
+id: R-009
+name: Invoice, PO or payment amount mismatch
+category: payments
+enabled: true
+severity: medium
+description: >
+  An invoice differs from its purchase order total, or the posted payments against an invoice exceed the invoiced
+  amount. Agreed instalments that sum to the invoice are not a mismatch.
+conditions:
+  - any:
+      - field: invoice.amount
+        operator: differs_from
+        value_from: purchase_order.total_amount
+        tolerance: tolerance_ratio
+      - field: sum(transaction.amount where status = posted)
+        operator: greater_than
+        value_from: invoice.amount
+        tolerance: tolerance_ratio
+thresholds:
+  tolerance_ratio: 0.01
+  min_difference: 1
+policy_clause: '6.2'
+control_id: CTRL-006
+requires_human_review: true

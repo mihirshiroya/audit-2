@@ -1,0 +1,21 @@
+id: R-011
+name: Payment to inactive vendor
+category: vendors
+enabled: true
+severity: low
+description: >
+  A vendor was paid while its KYC status was expired, or before its onboarding date. One finding is raised per
+  vendor, listing every payment.
+conditions:
+  - any:
+      - field: vendor.kyc_status
+        operator: in
+        value_from: inactive_statuses
+      - field: transaction.posting_date
+        operator: before
+        value_from: vendor.onboarded_on
+thresholds:
+  inactive_statuses: [expired]
+policy_clause: '5.1'
+control_id: CTRL-007
+requires_human_review: false

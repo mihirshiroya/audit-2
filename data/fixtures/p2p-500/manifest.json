@@ -1,0 +1,37 @@
+{
+  "generator": "apex-p2p",
+  "version": 1,
+  "rows": 500,
+  "transactions": 500,
+  "anomalous_transactions": 11,
+  "anomaly_rate": 0.022,
+  "period": [
+    "2025-04-01",
+    "2026-03-31"
+  ],
+  "counts": {
+    "vendors": 25,
+    "vendor_bank_history": 28,
+    "employees": 50,
+    "approval_matrix": 60,
+    "purchase_orders": 308,
+    "purchase_order_items": 606,
+    "goods_receipts": 333,
+    "invoices": 469,
+    "payments": 496,
+    "transactions": 500
+  },
+  "sha256": {
+    "vendors.csv": "a0ba3e55eac9baa33904eb7644d6d2452f9495cf3387b7b62a68f0a33fb2ab29",
+    "vendor_bank_history.csv": "e935f27f13c76ac61ecf496d12efc88d8600572d31231bbb712c0ca1ff8ddca9",
+    "employees.csv": "49fc474a4eacf541dcfc9a7d080a2e4c6fa785833e405fe6c1ce55fa612361b6",
+    "approval_matrix.csv": "776e23f44310bff4fa2342f307316b0603eac3d06a7dddba9f82acf0baeae829",
+    "purchase_orders.csv": "693363a8201fa19957921a88b762cbab47264008e52c72869d26fe607da43b45",
+    "purchase_order_items.csv": "137d7ab8c370792d3cba20ba8be1926764d1d3227cf4427c2aa324aa6553a2f1",
+    "goods_receipts.csv": "bd6a412ec3412d5c1a0cb4672b3e6078520a60ae5e0903db0cd688cd900cc07e",
+    "invoices.csv": "3b9b6481f614bc11b2283aae059aed6fcda43f267a8cc1b6197caf2b85e0963a",
+    "payments.csv": "98073923d93ad2af30822990bce02ff58e16a8077993a5fa801bbabd0b16ee07",
+    "transactions.csv": "d71d49f1d5de572693989ea465bacbb1ce6a78cad35f0ee084d7d41a27a6cc4b",
+    "ground_truth/labels.csv": "ec6dda9558132fa28e3ed661661a568e4699676a723c3cf1f9ad9b2b4b49d12f"
+  }
+}

@@ -1,0 +1,18 @@
+id: R-003
+name: Self-approval
+category: procurement
+enabled: true
+severity: high
+description: The requester of a purchase also approved it, on the transaction or on its purchase order.
+conditions:
+  - any:
+      - field: transaction.employee
+        operator: equals
+        value_from: transaction.approver
+      - field: purchase_order.requester
+        operator: equals
+        value_from: purchase_order.approver
+thresholds: {}
+policy_clause: '4.2'
+control_id: CTRL-003
+requires_human_review: true

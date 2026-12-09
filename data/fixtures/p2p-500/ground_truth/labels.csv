@@ -1,0 +1,113 @@
+entity_type,entity_code,label,scenario,description
+invoices,INV-000016,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000101,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000103,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000106,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000109,anomaly,duplicate_invoice,"Same vendor, invoice number and amount paid twice."
+invoices,INV-000134,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000173,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000243,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000265,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000282,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000302,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000310,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000328,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000353,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000393,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000413,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000440,hard_negative,installments,Paid in 2 agreed instalments that sum to the invoice.
+invoices,INV-000442,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+invoices,INV-000464,hard_negative,installments,Paid in 3 agreed instalments that sum to the invoice.
+purchase_orders,PO-000007,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000009,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000013,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000024,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000026,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000035,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000047,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000057,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000078,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000079,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000081,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000087,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000108,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000113,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000115,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000125,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000133,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000151,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000169,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000214,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000259,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000262,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000275,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000291,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000292,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+purchase_orders,PO-000306,hard_negative,partial_delivery,Delivered in two receipts; the second completes the order.
+transactions,TXN-000002,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000006,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000008,anomaly,approval_limit_exceeded,Approved above the approver's limit.
+transactions,TXN-000009,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000014,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000032,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000034,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000035,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000041,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000053,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000058,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000063,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000076,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000078,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000081,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000083,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000085,anomaly,shared_bank_account,Paid into an account shared with an employee.
+transactions,TXN-000086,anomaly,weekend_posting,Weekend posting above threshold without justification.
+transactions,TXN-000101,anomaly,split_purchase,Purchases kept under the PO threshold within a few days.
+transactions,TXN-000114,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000123,anomaly,split_purchase,Purchases kept under the PO threshold within a few days.
+transactions,TXN-000128,hard_negative,reversal,Offsets an earlier posting with the same amount.
+transactions,TXN-000130,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000132,anomaly,duplicate_invoice,Second payment of an already paid invoice.
+transactions,TXN-000136,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000161,hard_negative,reversal,Offsets an earlier posting with the same amount.
+transactions,TXN-000174,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000186,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000188,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000200,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000202,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000208,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000213,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000229,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000243,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000253,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000278,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000282,anomaly,payment_without_receipt,Invoice paid with no goods receipt recorded.
+transactions,TXN-000299,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000314,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000322,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000330,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000331,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000341,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000345,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000347,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000355,hard_negative,reversal,Offsets an earlier posting with the same amount.
+transactions,TXN-000359,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000376,anomaly,missing_po,Above the PO threshold but paid without a purchase order.
+transactions,TXN-000391,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000396,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000402,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000414,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000415,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000423,anomaly,bank_change_before_payment,Paid to a bank account changed days earlier.
+transactions,TXN-000429,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000437,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000441,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000446,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000457,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000464,hard_negative,recurring,"Same monthly fee from a contracted vendor, each with its own invoice."
+transactions,TXN-000466,hard_negative,weekend_posting,Weekend posting below the threshold or with recorded justification.
+transactions,TXN-000476,anomaly,payment_exceeds_invoice,Paid more than the invoice amount.
+transactions,TXN-000491,hard_negative,reversal,Offsets an earlier posting with the same amount.
+transactions,TXN-000494,anomaly,self_approval,Requester approved their own purchase order.
+vendor_bank_history,VEN-00004@2026-03-30,anomaly,bank_change_before_payment,Unverified bank change days before a large payment.
+vendor_bank_history,VEN-00024@2025-06-20,anomaly,shared_bank_account,Vendor bank account matches an employee's account.

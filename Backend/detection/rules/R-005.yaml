@@ -1,0 +1,20 @@
+id: R-005
+name: Employee-vendor bank or address match
+category: vendors
+enabled: true
+severity: high
+description: >
+  A vendor was paid into a bank account that belongs to an employee, or the vendor's address matches an
+  employee's address.
+conditions:
+  - any:
+      - field: payment.bank_account
+        operator: in
+        value_from: employee.bank_account
+      - field: vendor.address
+        operator: equals_normalized
+        value_from: employee.address
+thresholds: {}
+policy_clause: '5.1'
+control_id: CTRL-007
+requires_human_review: true

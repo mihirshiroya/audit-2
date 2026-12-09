@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 20mm;
+    @top-left { content: "Internal audit report"; font-size: 8pt; color: #5b6472; }
+    @top-right { content: "Version {{ version }} · Confidential"; font-size: 8pt; color: #5b6472; }
+    @bottom-left { content: "Synthetic demonstration data. Generated {{ generated_at|date:'j M Y, H:i' }} IST."; font-size: 7.5pt; color: #5b6472; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #5b6472; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Helvetica", sans-serif; font-size: 9.5pt; line-height: 1.5; color: #1c2330; }
+  h1 { font-size: 22pt; line-height: 1.2; margin: 0 0 6pt; color: #0f2a4a; }
+  h2 { font-size: 13pt; color: #0f2a4a; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 1.5pt solid #0f2a4a; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 0 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  .muted { color: #5b6472; }
+  .small { font-size: 8pt; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; }
+  .cover { padding-top: 40mm; break-after: page; }
+  .cover .eyebrow { text-transform: uppercase; letter-spacing: 1.5pt; font-size: 8pt; color: #5b6472; margin-bottom: 10pt; }
+  .cover dl { margin-top: 28pt; display: block; }
+  .cover dt { font-size: 8pt; color: #5b6472; text-transform: uppercase; letter-spacing: .8pt; margin-top: 8pt; }
+  .cover dd { margin: 0; font-size: 10.5pt; }
+  .notice { margin-top: 40pt; border: 1pt solid #c9ced6; padding: 8pt 10pt; font-size: 8.5pt; color: #3a4352; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; }
+  th, td { text-align: left; padding: 4pt 6pt; border-bottom: .5pt solid #d5d9e0; vertical-align: top; }
+  th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .5pt; color: #5b6472; border-bottom: 1pt solid #9aa3b0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr { break-inside: avoid; }
+  .figures { display: flex; gap: 8pt; margin: 8pt 0 12pt; }
+  .figure { flex: 1; border: 1pt solid #d5d9e0; padding: 8pt; }
+  .figure .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .5pt; color: #5b6472; }
+  .figure .value { font-size: 12pt; font-weight: bold; margin-top: 2pt; }
+  .figure .note { font-size: 7.5pt; color: #5b6472; margin-top: 2pt; }
+  .figure.loss { border-color: #0f2a4a; }
+  .finding { border: 1pt solid #d5d9e0; padding: 10pt 12pt; margin: 0 0 12pt; break-inside: avoid-page; }
+  .finding header { display: flex; justify-content: space-between; gap: 10pt; margin-bottom: 6pt; }
+  .tag { display: inline-block; font-size: 7.5pt; padding: 1pt 5pt; border: .75pt solid #9aa3b0; margin-right: 3pt; }
+  .tag.high { border-color: #b42318; color: #b42318; }
+  .tag.medium { border-color: #b54708; color: #b54708; }
+  .tag.low { border-color: #067647; color: #067647; }
+  .facts { display: flex; gap: 14pt; font-size: 8.5pt; margin: 4pt 0 8pt; }
+  .facts span b { display: block; font-size: 7pt; color: #5b6472; text-transform: uppercase; letter-spacing: .4pt; font-weight: normal; }
+  .citation { background: #f3f5f8; border-left: 2.5pt solid #0f2a4a; padding: 6pt 8pt; margin: 6pt 0 8pt; font-size: 8.5pt; }
+  .citation q { font-style: italic; }
+  .trail { font-size: 8pt; color: #3a4352; }
+  .trail div { margin-bottom: 3pt; }
+  ul { margin: 0 0 6pt; padding-left: 14pt; }
+  li { margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="eyebrow">Internal audit report · Version {{ version }}</div>
+  <h1>{{ engagement.name }}</h1>
+  <p class="muted">{{ organization.name }} · {{ engagement.department.name }} · {{ engagement.process }}</p>
+  <dl>
+    <dt>Audit period</dt><dd>{{ engagement.period_start|date:"j M Y" }} to {{ engagement.period_end|date:"j M Y" }}</dd>
+    <dt>Dataset</dt><dd>{{ dataset_version }} · {{ audited_count }} transactions</dd>
+    <dt>Detection run</dt><dd>Run {{ run.number }}, finished {{ run.finished_at|date:"j M Y, H:i" }} IST</dd>
+    <dt>Prepared by</dt><dd>{{ prepared_by }}</dd>
+  </dl>
+  <div class="notice">
+    This report is generated from a synthetic procure-to-pay dataset for a fictional company. Personal names and bank
+    details are masked. Only findings approved by a Risk Manager are presented as conclusions.
+  </div>
+</section>
+
+<h2>1. Executive summary</h2>
+<p>
+  The audit examined {{ audited_count }} transactions worth {{ audited_amount }}. Detection rules raised
+  {{ findings_total }} finding{{ findings_total|pluralize }}. {{ reviewed_count }} ha{{ reviewed_count|pluralize:"s,ve" }}
+  completed review and approval: {{ approved_exception_count }} approved as exception{{ approved_exception_count|pluralize }}
+  and {{ false_positives|length }} closed as false positive{{ false_positives|length|pluralize }}.
+  {{ pending_count }} finding{{ pending_count|pluralize }} remain{{ pending_count|pluralize:"s," }} open{% if submitted_count %}, of which {{ submitted_count }} await{{ submitted_count|pluralize:"s," }} approval{% endif %}.
+</p>
+<div class="figures">
+  <div class="figure">
+    <div class="label">Potential exposure</div>
+    <div class="value">{{ potential_exposure }}</div>
+    <div class="note">All findings not rejected, each transaction counted once (gross {{ gross_exposure }}).</div>
+  </div>
+  <div class="figure">
+    <div class="label">Exposure on approved exceptions</div>
+    <div class="value">{{ approved_exposure }}</div>
+    <div class="note">{{ approved_exception_count }} finding{{ approved_exception_count|pluralize }} approved by a Risk Manager.</div>
+  </div>
+  <div class="figure loss">
+    <div class="label">Confirmed loss</div>
+    <div class="value">Not yet determined</div>
+    <div class="note">Exposure is not loss. Loss is confirmed only after recovery or management confirmation.</div>
+  </div>
+</div>
+<table>
+  <thead><tr>{% for label, count in severity_counts %}<th class="num">{{ label }} severity</th>{% endfor %}{% for label, count in status_counts %}<th class="num">{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody><tr>{% for label, count in severity_counts %}<td class="num">{{ count }}</td>{% endfor %}{% for label, count in status_counts %}<td class="num">{{ count }}</td>{% endfor %}</tr></tbody>
+</table>
+
+<h2>2. Scope</h2>
+<table>
+  <tbody>
+    <tr><th>Engagement</th><td>{{ engagement.name }}</td></tr>
+    <tr><th>Department</th><td>{{ engagement.department.name }} ({{ engagement.department.code }})</td></tr>
+    <tr><th>Process</th><td>{{ engagement.process }}</td></tr>
+    <tr><th>Period</th><td>{{ engagement.period_start|date:"j M Y" }} to {{ engagement.period_end|date:"j M Y" }}</td></tr>
+    <tr><th>Objectives</th><td>{{ engagement.objectives|default:"Not recorded."|linebreaksbr }}</td></tr>
+    <tr><th>Population</th><td>{{ audited_count }} transactions in {{ dataset_version }}, worth {{ audited_amount }}</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Methodology</h2>
+<p>
+  Every transaction in the population was tested by deterministic rules. Each rule is versioned and its thresholds
+  are recorded with the run, so the results can be reproduced. Where a policy clause applies, an AI model
+  ({{ ai_model }}) may draft a policy assessment from masked evidence; its quotation is checked word for word against
+  the stored clause, and the draft is advisory only. An Auditor then submits a conclusion and a different person, a
+  Risk Manager, approves or returns it. Each decision records the evidence and policy version relied on.
+</p>
+<table>
+  <thead><tr><th>Rule</th><th>Version</th><th>Name</th><th>Status</th><th class="num">Hits</th></tr></thead>
+  <tbody>
+  {% for execution in executions %}
+    <tr><td class="mono">{{ execution.rule.code }}</td><td>v{{ execution.rule.version }}</td><td>{{ execution.rule.name }}</td><td>{{ execution.get_status_display }}</td><td class="num">{{ execution.hits }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if policy_versions %}
+<p class="small muted">Policy versions cited: {% for title, label in policy_versions %}{{ title }} v{{ label }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+{% endif %}
+
+<h2>4. Approved findings</h2>
+{% for item in reviewed %}
+<article class="finding">
+  <header>
+    <div>
+      <h3>{{ forloop.counter }}. {{ item.finding.title }}</h3>
+      <span class="tag {{ item.finding.severity }}">{{ item.severity }} severity</span>
+      <span class="tag">{{ item.outcome }}</span>
+      <span class="tag mono">{{ item.finding.rule_code }} v{{ item.finding.rule.version }}</span>
+    </div>
+  </header>
+  <div class="facts">
+    <span><b>Risk score</b>{{ item.finding.risk_score }} / 100</span>
+    <span><b>Amount</b>{{ item.amount }}</span>
+    <span><b>Potential exposure</b>{{ item.exposure }}</span>
+    <span><b>Department</b>{{ item.finding.department.name|default:"—" }}</span>
+    <span><b>Date</b>{{ item.finding.occurred_on|date:"j M Y"|default:"—" }}</span>
+  </div>
+  <p>{{ item.finding.summary }}</p>
+  {% if item.citation %}
+  <div class="citation">
+    <div><b>Clause {{ item.citation.clauseId }}</b> · {{ item.citation.policyTitle }} v{{ item.citation.versionLabel }}</div>
+    {% if item.citation.quote and item.citation.quoteVerified %}
+      <div><q>{{ item.citation.quote }}</q></div>
+      <div class="small muted">Quotation verified against the stored clause text.</div>
+    {% else %}
+      <div>{{ item.citation.clauseText|truncatechars:420 }}</div>
+      <div class="small muted">{% if item.citation.source == "rule_mapping" %}Clause mapped to the rule.{% else %}AI quotation could not be verified; clause text shown instead.{% endif %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+  <table>
+    <thead><tr><th>Role</th><th>Record</th><th>Description</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for row in item.evidence %}
+      <tr><td>{{ row.role|capfirst }}</td><td class="mono">{{ row.entityCode }}</td><td>{{ row.label }}</td><td class="num">{{ row.amount }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if item.evidence_more %}<p class="small muted">{{ item.evidence_more }} more evidence record{{ item.evidence_more|pluralize }} are held in the system.</p>{% endif %}
+  <div class="trail">
+    {% if item.submitted %}<div><b>Submitted</b> by {{ item.submitted.actor_name }} on {{ item.submitted.created_at|date:"j M Y, H:i" }}: {{ item.submitted.comment }}</div>{% endif %}
+    <div><b>Approved</b> by {{ item.approved.actor_name }} on {{ item.approved.created_at|date:"j M Y, H:i" }}{% if item.approved.comment %}: {{ item.approved.comment }}{% endif %}</div>
+  </div>
+</article>
+{% empty %}
+<p class="muted">No findings have been approved as exceptions yet.</p>
+{% endfor %}
+
+{% if false_positives %}
+<h3>Closed as false positive</h3>
+<table>
+  <thead><tr><th>Rule</th><th>Finding</th><th>Approved by</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for item in false_positives %}
+    <tr><td class="mono">{{ item.finding.rule_code }}</td><td>{{ item.finding.title }}</td><td>{{ item.approved.actor_name }}</td><td>{{ item.submitted.comment|default:"—" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>5. Findings still under review</h2>
+{% if pending %}
+<p>These findings are not conclusions. They are listed so the reader knows what remains open.</p>
+<table>
+  <thead><tr><th>Rule</th><th>Finding</th><th>Status</th><th class="num">Risk</th><th class="num">Potential exposure</th></tr></thead>
+  <tbody>
+  {% for row in pending %}
+    <tr><td class="mono">{{ row.finding.rule_code }}</td><td>{{ row.finding.title }}</td><td>{{ row.status }}</td><td class="num">{{ row.finding.risk_score }}</td><td class="num">{{ row.exposure }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if pending_more %}<p class="small muted">{{ pending_more }} more open finding{{ pending_more|pluralize }} are not listed.</p>{% endif %}
+{% else %}
+<p class="muted">Every finding has been reviewed.</p>
+{% endif %}
+
+<h2>6. Limitations</h2>
+<ul>
+  <li>The data is synthetic and was generated for demonstration. Patterns in real ledgers will differ.</li>
+  <li>Only the rules listed in the methodology were applied. Other risks, such as unusual vendor payments and full three-way matching, were not tested.</li>
+  <li>Potential exposure is an upper bound on the amount at risk, not a measured loss. Related findings that flag the same transaction count it once.</li>
+  <li>AI policy assessments are drafts. Conclusions in this report rest on human review and approval, not on the AI output.</li>
+  <li>Control design and operating effectiveness were not tested in this engagement, and management responses have not yet been collected.</li>
+  {% if pending_count %}<li>{{ pending_count }} finding{{ pending_count|pluralize }} had not been concluded when this report was generated.</li>{% endif %}
+</ul>
+
+</body>
+</html>

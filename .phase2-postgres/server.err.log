@@ -1,0 +1,25 @@
+2026-12-08 21:27:31.434 IST [8540] LOG:  starting PostgreSQL 18.0 on x86_64-windows, compiled by msvc-19.44.35215, 64-bit
+2026-12-08 21:27:31.439 IST [8540] LOG:  listening on IPv4 address "127.0.0.1", port 55435
+2026-12-08 21:27:31.750 IST [5604] LOG:  database system was interrupted; last known up at 2026-12-08 21:26:45 IST
+2026-12-08 21:27:31.831 IST [12128] FATAL:  the database system is starting up
+2026-12-08 21:27:32.340 IST [13180] FATAL:  the database system is starting up
+2026-12-08 21:27:32.546 IST [5604] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 21:27:32.561 IST [5604] LOG:  redo starts at 0/17F1218
+2026-12-08 21:27:32.562 IST [5604] LOG:  invalid record length at 0/17F1250: expected at least 24, got 0
+2026-12-08 21:27:32.563 IST [5604] LOG:  redo done at 0/17F1218 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 0.00 s
+2026-12-08 21:27:32.572 IST [2864] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 21:27:32.600 IST [2864] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.009 s, total=0.030 s; sync files=2, longest=0.006 s, average=0.005 s; distance=0 kB, estimate=0 kB; lsn=0/17F1250, redo lsn=0/17F1250
+2026-12-08 21:27:32.627 IST [8540] LOG:  database system is ready to accept connections
+2026-12-08 21:27:32.769 IST [4448] FATAL:  role "HP" does not exist
+2026-12-08 21:29:15.568 IST [10696] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-12-08 21:29:15.568 IST [3116] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-12-08 21:30:13.367 IST [9076] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-12-08 21:31:30.251 IST [21336] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-12-08 21:32:21.284 IST [2864] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:32:24.298 IST [2864] LOG:  checkpoint complete: wrote 1 buffers (0.1%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.046 s, sync=2.912 s, total=3.015 s; sync files=369, longest=0.053 s, average=0.008 s; distance=10111 kB, estimate=10111 kB; lsn=0/21D1000, redo lsn=0/21D0FA8
+2026-12-08 21:37:21.313 IST [2864] LOG:  checkpoint starting: time
+2026-12-08 21:37:25.141 IST [2864] LOG:  checkpoint complete: wrote 8 buffers (0.8%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=3.344 s, sync=0.143 s, total=3.828 s; sync files=9, longest=0.058 s, average=0.016 s; distance=7 kB, estimate=9100 kB; lsn=0/21D2C98, redo lsn=0/21D2C40

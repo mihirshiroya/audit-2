@@ -1,0 +1,39 @@
+vendor_code,name,gstin,address,city,kyc_status,onboarded_on
+VEN-00001,Konda PLC,24AKRYL6545K2Z1,"H.No. 969, Tank Ganj",Ahmednagar,verified,2025-02-15
+VEN-00002,Kumar-Sharaf,32QQAZD7862S6Z2,"H.No. 759, Samra Road",Sirsa,verified,2022-04-19
+VEN-00003,Issac-Rajagopalan,20EGPYK8022W6Z4,"40/640
+Bawa",Baranagar,verified,2021-08-26
+VEN-00004,Pandey and Sons,25OMNQR1110W1Z4,"10/470, Patla",Mysore,verified,2022-11-03
+VEN-00005,Narain-Sagar,29LMIYI3555X8Z8,"474
+Contractor Path",Aurangabad,verified,2021-07-29
+VEN-00006,Kara Ltd,32URZZJ2783X1Z9,"04, Dasgupta Circle",Arrah,verified,2020-04-05
+VEN-00007,"Lala, Raj and Prabhu",37GROEB9350N2Z7,"31/74
+Dada Marg",Ranchi,verified,2020-09-29
+VEN-00008,Modi Group,32HGPII7611Y1Z1,"H.No. 86
+Dubey",Navi Mumbai,verified,2024-08-17
+VEN-00009,Reddy-Mammen,20CSXNC1825C7Z1,"H.No. 15, Parmer Circle",Sikar,expired,2021-12-22
+VEN-00010,Gupta-Das,17DFQNP6843O4Z9,"H.No. 532, Jha",Begusarai,verified,2022-09-05
+VEN-00011,Kalita and Sons,21VXJYM6711A9Z4,"284
+Choudhary Street",Mira-Bhayandar,verified,2020-08-20
+VEN-00012,Parmar and Sons,26LUBLQ7318D5Z6,"68/117, Pathak Chowk",Bidhannagar,verified,2021-11-03
+VEN-00013,"Kant, Bassi and Verma",13TDPBD9289E8Z5,"17
+Borah Chowk",Pondicherry,verified,2023-09-20
+VEN-00014,"Divan, Bhatti and Date",25RNOLJ4007T5Z1,"98
+Setty Road",Navi Mumbai,verified,2024-10-22
+VEN-00015,"Contractor, Kale and Sani",24COAVD9625Z1Z9,"15/654
+Dua Path",Jabalpur,verified,2022-11-17
+VEN-00016,Chada Inc,29BGVVX2493Z4Z8,"09/88, Das Path",Raichur,expired,2019-12-31
+VEN-00017,"Sampath, Behl and Mani",23MTWGK5223G9Z1,"731, Pillai Path",Alwar,verified,2023-11-07
+VEN-00018,"Kara, Sanghvi and Bal",33MQSRB8592L8Z6,"45/502
+Rattan Street",Ajmer,verified,2022-12-22
+VEN-00019,"Balasubramanian, Chand and Wali",29NYADV8668K4Z5,"H.No. 59
+Chad",Bhatpara,pending,2023-07-10
+VEN-00020,Bawa Ltd,20FRCQB2597F1Z3,"43
+Comar Circle",Chinsurah,verified,2023-10-09
+VEN-00021,Mander Ltd,29RLFHQ9836T8Z6,"690, Jayaraman Nagar",Rajpur Sonarpur,verified,2019-11-09
+VEN-00022,Kumer LLC,28UHAFV5977B9Z6,"683, Pandya Circle",Sikar,expired,2024-08-03
+VEN-00023,"Basak, Sarin and Bahl",34DEUKB9869K8Z4,"64/160
+Garg Path",Mirzapur,expired,2023-11-12
+VEN-00024,Sarkar Inc,36PBLZH1438F4Z1,"H.No. 53
+Ganguly Path",Sasaram,verified,2021-01-19
+VEN-00025,"Comar, Wali and Uppal",22MXWWU1040P9Z5,"124, Ghose Ganj",Aurangabad,verified,2022-04-22

@@ -1,0 +1,23 @@
+Apex Manufacturing Pvt. Ltd.
+Procure-to-Pay Policy (fictional, for demonstration only)
+Version 1.0, effective 1 April 2025
+
+1. Purpose
+This policy sets the controls that apply to every purchase, vendor and payment made by the company.
+
+3. Purchasing
+3.1 Purchase orders. Every purchase above INR 50,000 must be covered by an approved purchase order raised before the invoice date. Goods or services must be received against the purchase order before the invoice is paid.
+3.4 Approval limits. Each approver may approve purchases only up to the limit set for their grade in the approval matrix. Any amount above that limit must be approved at the next level of authority.
+
+4. Segregation of duties
+4.2 Requester and approver. The employee who requests a purchase must not approve the same purchase. Every purchase order and every invoice paid without a purchase order requires an approver who is independent of the requester.
+4.5 Splitting purchases. Purchases must not be split into smaller orders or invoices to stay below an approval limit or the purchase order threshold. Related purchases from the same vendor within 14 days are assessed together.
+
+5. Vendor management
+5.1 Vendor KYC and bank changes. Payments may be made only to active vendors with current KYC documentation. Any change to a vendor's bank details must be verified independently by two people before the next payment is released. A vendor must not share a bank account or address with an employee.
+
+6. Payments
+6.2 Duplicate payments. Each invoice may be paid only once. Before releasing a payment, accounts payable must check the invoice number, vendor and amount against earlier payments, and the amount paid must agree with the invoice and the purchase order.
+
+7. Postings
+7.1 Weekend postings. Payments above INR 25,000 that are posted on a Saturday or Sunday require a written justification recorded with the payment and approved by the finance controller.

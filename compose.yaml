@@ -1,0 +1,48 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: audit_copilot
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: local-audit-copilot
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit -d audit_copilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build: ./Backend
+    env_file:
+      - path: ./Backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://audit:local-audit-copilot@db:5432/audit_copilot
+      CLIENT_URL: http://localhost:3000
+      SERVER_URL: http://localhost:5000
+    command: ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:5000"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    volumes:
+      - ./Frontend:/app
+      - frontend_dependencies:/app/node_modules
+    environment:
+      VITE_API_BASE_URL: http://localhost:5000/api
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0 --strictPort"]
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  postgres_data:
+  frontend_dependencies:

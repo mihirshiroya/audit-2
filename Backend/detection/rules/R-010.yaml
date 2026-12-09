@@ -1,0 +1,14 @@
+id: R-010
+name: Approval limit exceeded
+category: procurement
+enabled: true
+severity: high
+description: The purchase amount is above the approval limit of the employee who approved it.
+conditions:
+  - field: purchase_amount
+    operator: greater_than
+    value_from: approver.approval_limit
+thresholds: {}
+policy_clause: '3.4'
+control_id: CTRL-004
+requires_human_review: true

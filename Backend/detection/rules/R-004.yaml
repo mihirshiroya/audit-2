@@ -1,0 +1,17 @@
+id: R-004
+name: Missing mandatory purchase order
+category: procurement
+enabled: true
+severity: medium
+description: A purchase above the PO threshold was invoiced and paid without a purchase order.
+conditions:
+  - field: purchase_amount
+    operator: greater_than
+    value: po_threshold
+  - field: transaction.purchase_order
+    operator: is_null
+thresholds:
+  po_threshold: 50000
+policy_clause: '3.1'
+control_id: CTRL-001
+requires_human_review: true

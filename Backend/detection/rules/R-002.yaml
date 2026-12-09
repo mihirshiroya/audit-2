@@ -1,0 +1,25 @@
+id: R-002
+name: Split purchase to avoid the PO threshold
+category: procurement
+enabled: true
+severity: medium
+description: >
+  Several invoices without a purchase order, from one vendor and one requester, each just below the PO threshold,
+  fall within a short window and together exceed it.
+conditions:
+  - field: transaction.purchase_order
+    operator: is_null
+  - field: invoice.amount
+    operator: between
+    value: [po_threshold * min_piece_ratio, po_threshold]
+  - group_by: [vendor, requester, department]
+    window_days: window_days
+    having: sum(invoice.amount) > po_threshold
+thresholds:
+  po_threshold: 50000
+  min_piece_ratio: 0.8
+  window_days: 7
+  min_pieces: 2
+policy_clause: '4.5'
+control_id: CTRL-005
+requires_human_review: true

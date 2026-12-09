@@ -1,0 +1,23 @@
+id: R-013
+name: Payment after a recent unverified bank change
+category: vendors
+enabled: true
+severity: high
+description: >
+  A payment went to a vendor bank account that was changed within the window before the payment and was not
+  verified. Routine verified changes are excluded.
+conditions:
+  - field: payment.bank_account
+    operator: equals
+    value_from: vendor_bank_history.account_number
+  - field: vendor_bank_history.verified
+    operator: equals
+    value: false
+  - field: payment.payment_date - vendor_bank_history.effective_from
+    operator: between_days
+    value: [0, window_days]
+thresholds:
+  window_days: 30
+policy_clause: '5.1'
+control_id: CTRL-008
+requires_human_review: true

@@ -1,0 +1,24 @@
+id: R-006
+name: Weekend high-value payment
+category: payments
+enabled: true
+severity: medium
+description: >
+  A payment above the weekend threshold was posted on a Saturday or Sunday (India time) with no justification
+  recorded in its narration.
+conditions:
+  - field: transaction.posting_date.weekday
+    operator: in
+    value: [saturday, sunday]
+  - field: transaction.amount
+    operator: greater_than
+    value: weekend_threshold
+  - field: transaction.description
+    operator: not_contains_any
+    value_from: justification_keywords
+thresholds:
+  weekend_threshold: 25000
+  justification_keywords: [justification on file, approved exception]
+policy_clause: '7.1'
+control_id: CTRL-009
+requires_human_review: false

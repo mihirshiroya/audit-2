@@ -1,0 +1,16 @@
+id: R-014
+name: Payment without a goods receipt
+category: procurement
+enabled: true
+severity: medium
+description: An invoice raised against a purchase order was paid, but no goods receipt exists for that order.
+conditions:
+  - field: transaction.purchase_order
+    operator: is_not_null
+  - field: count(purchase_order.goods_receipts)
+    operator: equals
+    value: 0
+thresholds: {}
+policy_clause: '3.1'
+control_id: CTRL-002
+requires_human_review: true

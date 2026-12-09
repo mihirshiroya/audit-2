@@ -1,0 +1,18 @@
+id: R-001
+name: Duplicate invoice payment
+category: payments
+enabled: true
+severity: high
+description: >
+  Two or more invoice records from the same vendor share an invoice number and amount, and more than one of them
+  was paid. Reversed postings and agreed instalments of a single invoice are excluded.
+conditions:
+  - group_by: [invoice.vendor, invoice.invoice_number, invoice.amount]
+    having: count(invoice) > 1
+  - exclude: transaction.status in [reversed, reversal]
+  - exclude: instalments of the same invoice record
+thresholds:
+  amount_tolerance: 0
+policy_clause: '6.2'
+control_id: CTRL-006
+requires_human_review: true
