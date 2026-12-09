@@ -77,6 +77,9 @@ class RiskControlMapping(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["risk", "control"], name="controls_mapping_unique")]
 
+    def __str__(self):
+        return f"{self.risk.code} to {self.control.code}"
+
 
 class ImmutableTestError(Exception):
     pass
@@ -95,6 +98,7 @@ class ControlTest(models.Model):
         EFFECTIVE = "effective", "Adequate"
         INEFFECTIVE = "ineffective", "Inadequate"
         NOT_TESTED = "not_tested", "Not tested"
+        INSUFFICIENT_EVIDENCE = "insufficient_evidence", "Insufficient evidence"
 
     class Operating(models.TextChoices):
         EFFECTIVE = "effective", "Effective"
@@ -108,7 +112,7 @@ class ControlTest(models.Model):
     engagement = models.ForeignKey(
         "audits.AuditEngagement", on_delete=models.PROTECT, null=True, blank=True, related_name="control_tests"
     )
-    design_result = models.CharField(max_length=16, choices=Design.choices)
+    design_result = models.CharField(max_length=24, choices=Design.choices)
     operating_result = models.CharField(max_length=24, choices=Operating.choices)
     tested_on = models.DateField()
     sample_size = models.PositiveIntegerField(default=0)
@@ -124,6 +128,9 @@ class ControlTest(models.Model):
     class Meta:
         ordering = ["control", "-tested_on", "-created_at"]
         indexes = [models.Index(fields=["control", "-tested_on"], name="controls_test_latest_idx")]
+
+    def __str__(self):
+        return f"{self.control.code} test on {self.tested_on}"
 
     def save(self, *args, **kwargs):
         if not self._state.adding:

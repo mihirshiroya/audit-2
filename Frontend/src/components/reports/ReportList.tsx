@@ -28,7 +28,7 @@ export function ReportList({ reports, selectedId, onSelect }: ReportListProps) {
                   <span className="shrink-0 font-mono text-xs text-muted-foreground">v{report.version}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Run {report.run.number} · {report.pageCount} pages · {formatBytes(report.sizeBytes)}
+                  Run {report.run.number} · {report.format.toUpperCase()}{report.pageCount > 0 ? ` · ${report.pageCount} pages` : ''} · {formatBytes(report.sizeBytes)}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {formatDateTime(report.createdAt)}{report.createdBy ? ` · ${report.createdBy.name}` : ''}

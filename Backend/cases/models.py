@@ -69,6 +69,9 @@ class CaseComment(models.Model):
     class Meta:
         ordering = ["case", "created_at"]
 
+    def __str__(self):
+        return f"{self.case.reference} comment by {self.author_name}"
+
 
 class ImmutableActivityError(Exception):
     pass
@@ -107,6 +110,9 @@ class CaseActivity(models.Model):
         ordering = ["case", "created_at"]
         indexes = [models.Index(fields=["case", "created_at"], name="cases_activity_idx")]
 
+    def __str__(self):
+        return f"{self.case.reference}: {self.kind}"
+
     def save(self, *args, **kwargs):
         if not self._state.adding:
             raise ImmutableActivityError("Case activity is append-only.")
@@ -129,3 +135,6 @@ class CaseAttachment(models.Model):
 
     class Meta:
         ordering = ["case", "created_at"]
+
+    def __str__(self):
+        return self.original_name

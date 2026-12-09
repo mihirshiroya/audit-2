@@ -1,0 +1,15 @@
+id: R-007
+name: Unusual vendor payment
+category: payments
+description: Compare a high-value payment with earlier payments to the same vendor in the same currency.
+severity: medium
+enabled: true
+conditions:
+  - Use only payments from earlier dates and exclude reversals.
+thresholds:
+  minimum_amount: 500000
+  median_multiple: 8
+  min_history: 12
+policy_clause: '6.2'
+control_id: CTRL-006
+requires_human_review: true

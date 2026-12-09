@@ -81,7 +81,10 @@ def store_attachment(upload, *, organization_id, area: str) -> StoredAttachment:
 def attachment_response(stored_path: str, original_name: str, content_type: str) -> FileResponse:
     path = Path(settings.PRIVATE_UPLOAD_ROOT) / stored_path
     response = FileResponse(
-        path.open("rb"), as_attachment=True, filename=original_name, content_type=content_type or "application/octet-stream"
+        path.open("rb"),
+        as_attachment=True,
+        filename=original_name,
+        content_type=content_type or "application/octet-stream",
     )
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-store"

@@ -12,34 +12,142 @@ from .models import Control, ControlTest, Risk, RiskControlMapping
 CLOSED_FINDINGS = ("false_positive", "closed")
 
 RISKS = [
-    ("RSK-01", "Unauthorised or unbudgeted purchases", "Spend is committed without an approved purchase order.", "medium", "high"),
-    ("RSK-02", "Paying for goods not received", "Invoices are paid before goods or services are received.", "medium", "high"),
+    (
+        "RSK-01",
+        "Unauthorised or unbudgeted purchases",
+        "Spend is committed without an approved purchase order.",
+        "medium",
+        "high",
+    ),
+    (
+        "RSK-02",
+        "Paying for goods not received",
+        "Invoices are paid before goods or services are received.",
+        "medium",
+        "high",
+    ),
     ("RSK-03", "Conflicts of interest in approval", "The same person requests and approves a purchase.", "low", "high"),
-    ("RSK-04", "Duplicate or incorrect payments", "An invoice is paid twice or for the wrong amount.", "medium", "medium"),
-    ("RSK-05", "Fictitious or compromised vendors", "Payments go to inactive vendors or redirected bank accounts.", "low", "high"),
-    ("RSK-06", "Circumventing approval thresholds", "Purchases are split or approved above the approver's limit.", "medium", "medium"),
-    ("RSK-07", "Unreviewed off-cycle payments", "High-value payments are posted at weekends without justification.", "low", "medium"),
+    (
+        "RSK-04",
+        "Duplicate or incorrect payments",
+        "An invoice is paid twice or for the wrong amount.",
+        "medium",
+        "medium",
+    ),
+    (
+        "RSK-05",
+        "Fictitious or compromised vendors",
+        "Payments go to inactive vendors or redirected bank accounts.",
+        "low",
+        "high",
+    ),
+    (
+        "RSK-06",
+        "Circumventing approval thresholds",
+        "Purchases are split or approved above the approver's limit.",
+        "medium",
+        "medium",
+    ),
+    (
+        "RSK-07",
+        "Unreviewed off-cycle payments",
+        "High-value payments are posted at weekends without justification.",
+        "low",
+        "medium",
+    ),
 ]
 
 CONTROLS = [
-    ("CTRL-001", "Purchase order required above INR 50,000", "preventive", "it_dependent", "Per transaction",
-     "Procurement Manager", "3.1", ["RSK-01"]),
-    ("CTRL-002", "Goods receipt before payment", "preventive", "automated", "Per transaction",
-     "Warehouse Supervisor", "3.1", ["RSK-02"]),
-    ("CTRL-003", "Independent approval of purchases", "preventive", "automated", "Per transaction",
-     "Head of Procurement", "4.2", ["RSK-03"]),
-    ("CTRL-004", "Approval matrix limits enforced", "preventive", "automated", "Per transaction",
-     "Finance Controller", "3.4", ["RSK-06"]),
-    ("CTRL-005", "Related purchases assessed together", "detective", "manual", "Monthly",
-     "Procurement Manager", "4.5", ["RSK-06"]),
-    ("CTRL-006", "Invoice, PO and payment matching", "preventive", "it_dependent", "Per transaction",
-     "AP Manager", "6.2", ["RSK-04", "RSK-02"]),
-    ("CTRL-007", "Vendor master KYC and conflict checks", "detective", "manual", "Quarterly",
-     "Vendor Master Data Lead", "5.1", ["RSK-05", "RSK-03"]),
-    ("CTRL-008", "Dual verification of vendor bank changes", "preventive", "manual", "Per change",
-     "AP Manager", "5.1", ["RSK-05"]),
-    ("CTRL-009", "Weekend payment justification", "detective", "manual", "Weekly",
-     "Finance Controller", "7.1", ["RSK-07"]),
+    (
+        "CTRL-001",
+        "Purchase order required above INR 50,000",
+        "preventive",
+        "it_dependent",
+        "Per transaction",
+        "Procurement Manager",
+        "3.1",
+        ["RSK-01"],
+    ),
+    (
+        "CTRL-002",
+        "Goods receipt before payment",
+        "preventive",
+        "automated",
+        "Per transaction",
+        "Warehouse Supervisor",
+        "3.1",
+        ["RSK-02"],
+    ),
+    (
+        "CTRL-003",
+        "Independent approval of purchases",
+        "preventive",
+        "automated",
+        "Per transaction",
+        "Head of Procurement",
+        "4.2",
+        ["RSK-03"],
+    ),
+    (
+        "CTRL-004",
+        "Approval matrix limits enforced",
+        "preventive",
+        "automated",
+        "Per transaction",
+        "Finance Controller",
+        "3.4",
+        ["RSK-06"],
+    ),
+    (
+        "CTRL-005",
+        "Related purchases assessed together",
+        "detective",
+        "manual",
+        "Monthly",
+        "Procurement Manager",
+        "4.5",
+        ["RSK-06"],
+    ),
+    (
+        "CTRL-006",
+        "Invoice, PO and payment matching",
+        "preventive",
+        "it_dependent",
+        "Per transaction",
+        "AP Manager",
+        "6.2",
+        ["RSK-04", "RSK-02"],
+    ),
+    (
+        "CTRL-007",
+        "Vendor master KYC and conflict checks",
+        "detective",
+        "manual",
+        "Quarterly",
+        "Vendor Master Data Lead",
+        "5.1",
+        ["RSK-05", "RSK-03"],
+    ),
+    (
+        "CTRL-008",
+        "Dual verification of vendor bank changes",
+        "preventive",
+        "manual",
+        "Per change",
+        "AP Manager",
+        "5.1",
+        ["RSK-05"],
+    ),
+    (
+        "CTRL-009",
+        "Weekend payment justification",
+        "detective",
+        "manual",
+        "Weekly",
+        "Finance Controller",
+        "7.1",
+        ["RSK-07"],
+    ),
 ]
 
 
@@ -153,10 +261,7 @@ def rcm_rows(organization) -> list[dict]:
 
 def validate_test(data: dict) -> None:
     design, operating = data["design_result"], data["operating_result"]
-    if design == ControlTest.Design.INEFFECTIVE and operating not in (
-        ControlTest.Operating.NOT_TESTED,
-        ControlTest.Operating.INEFFECTIVE,
-    ):
+    if design == ControlTest.Design.INEFFECTIVE and operating == ControlTest.Operating.EFFECTIVE:
         raise ControlTestError("A control with inadequate design cannot be rated as operating effectively.")
     if operating in (ControlTest.Operating.EFFECTIVE, ControlTest.Operating.INEFFECTIVE):
         if data["sample_size"] < 1:

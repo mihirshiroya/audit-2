@@ -1,0 +1,15 @@
+id: R-008
+name: Benford first-digit deviation
+category: payments
+description: Screen eligible ledger populations for unusual distributions of leading digits.
+severity: low
+enabled: true
+conditions:
+  - Compare positive amounts within one department, GL account and currency.
+  - Require a broad range of amounts and enough distinct values.
+thresholds:
+  min_population: 500
+  min_mad: 0.025
+policy_clause: '6.2'
+control_id: CTRL-006
+requires_human_review: true

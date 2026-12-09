@@ -18,7 +18,7 @@ from datasets.models import DatasetVersion
 from datasets.services import LOCAL_TZ
 from organizations.scope import InOrganization
 
-from .models import GoodsReceipt, PurchaseOrderItem, Transaction, VendorBankHistory
+from .models import GoodsReceipt, PurchaseOrderItem, Transaction, Vendor, VendorBankHistory
 
 ORDERING = {"postingDate": "posting_date", "transactionDate": "transaction_date", "amount": "amount", "code": "code"}
 
@@ -131,15 +131,26 @@ class TransactionList(LedgerAccess, generics.ListAPIView):
             queryset = queryset.filter(amount__lte=amount_max)
         search = params.get("search", "").strip()[:100]
         if search:
+            vendors = Vendor.objects.filter(dataset_version=version, name__icontains=search).values("pk")
             queryset = queryset.filter(
-                Q(code__icontains=search) | Q(description__icontains=search) | Q(vendor__name__icontains=search)
+                Q(code__icontains=search) | Q(description__icontains=search) | Q(vendor_id__in=vendors)
             )
         ordering = params.get("ordering", "")
         key = ORDERING.get(ordering.removeprefix("-"), "posting_date")
         direction = "" if ordering and not ordering.startswith("-") and ordering.removeprefix("-") in ORDERING else "-"
-        return queryset.select_related(
-            "vendor", "department", "employee", "purchase_order", "invoice", "payment"
-        ).order_by(f"{direction}{key}", "code")
+        return queryset.order_by(f"{direction}{key}", "code")
+
+    def list(self, request, *args, **kwargs):
+        # Paginate the ledger before fetching wide related rows. The count and sort stay on ledger rows.
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset.values_list("pk", flat=True))
+        records = (
+            Transaction.objects.filter(organization=request.organization)
+            .select_related("vendor", "department", "employee", "purchase_order", "invoice", "payment")
+            .in_bulk(page)
+        )
+        serializer = self.get_serializer([records[pk] for pk in page if pk in records], many=True)
+        return self.get_paginated_response(serializer.data)
 
     @extend_schema(
         summary="List transactions in the active dataset version",

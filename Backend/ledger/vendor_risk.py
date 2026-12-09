@@ -70,7 +70,7 @@ def build_indicators(vendor, banks, payments, findings) -> list[dict]:
                 "kyc",
                 "high" if vendor.kyc_status == Vendor.KycStatus.EXPIRED else "medium",
                 f"KYC {vendor.get_kyc_status_display().lower()}",
-                "Payments to a vendor without current KYC need an approved exception (policy clause 4.5).",
+                "Policy clause 5.1 requires current KYC documentation before payment.",
                 kycStatus=vendor.kyc_status,
             )
         )

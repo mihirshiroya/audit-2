@@ -121,7 +121,8 @@ class RunDetail(RunAccess, APIView):
 class RuleList(RunAccess, APIView):
     @extend_schema(summary="Current version of every detection rule", responses=OpenApiTypes.OBJECT)
     def get(self, request):
-        return success("Rules", [rule_payload(rule) for rule in sorted(sync_rules().values(), key=lambda r: r.code)])
+        rules = sync_rules(organization=request.organization)
+        return success("Rules", [rule_payload(rule) for rule in rules.values()])
 
 
 def _findings(request):
@@ -150,6 +151,9 @@ class FindingList(FindingAccess, generics.ListAPIView):
         rule = params.get("rule", "").strip()[:16]
         if rule:
             queryset = queryset.filter(rule_code=rule)
+        control = params.get("control", "").strip()[:20]
+        if control:
+            queryset = queryset.filter(rule__control_id=control)
         severity = params.get("severity", "")
         if severity:
             if severity not in Severity.values:
@@ -181,6 +185,7 @@ class FindingList(FindingAccess, generics.ListAPIView):
             OpenApiParameter("datasetVersion", OpenApiTypes.UUID),
             OpenApiParameter("department", OpenApiTypes.UUID),
             OpenApiParameter("rule", OpenApiTypes.STR),
+            OpenApiParameter("control", OpenApiTypes.STR),
             OpenApiParameter("severity", OpenApiTypes.STR, enum=Severity.values),
             OpenApiParameter("status", OpenApiTypes.STR, enum=Finding.Status.values),
             OpenApiParameter("search", OpenApiTypes.STR),

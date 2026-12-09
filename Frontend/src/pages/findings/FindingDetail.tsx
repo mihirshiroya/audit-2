@@ -17,6 +17,7 @@ import { DemoDataBanner, ErrorState, PageSkeleton } from '../../components/works
 import { RiskScore } from '../../components/workspace/RiskScore';
 import { SideSheet } from '../../components/workspace/SideSheet';
 import { StatusBadge } from '../../components/workspace/StatusBadge';
+import { useCapabilities } from '../../hooks/useCapabilities';
 import { formatDay, formatMoney } from '../../lib/format';
 
 function Facts({ finding }: { finding: Finding }) {
@@ -24,7 +25,9 @@ function Facts({ finding }: { finding: Finding }) {
     ['Amount', <span className="tabular-nums">{formatMoney(finding.amount)}</span>],
     ['Potential exposure', <span className="tabular-nums">{formatMoney(finding.exposure)}</span>],
     ['Department', finding.department?.name ?? '—'],
-    ['Vendor', finding.vendor ? `${finding.vendor.name} (${finding.vendor.code})` : '—'],
+    ['Vendor', finding.vendor ? <Link to={`/vendors/${finding.vendor.id}`} className="text-primary hover:underline">
+      {finding.vendor.name} ({finding.vendor.code})
+    </Link> : '—'],
     ['Date', formatDay(finding.occurredOn)],
     ['Engagement', finding.engagement
       ? <Link to={`/engagements/${finding.engagement.id}`} className="text-primary underline-offset-4 hover:underline">{finding.engagement.name}</Link>
@@ -45,6 +48,7 @@ function Facts({ finding }: { finding: Finding }) {
 }
 
 export default function FindingDetail() {
+  const capabilities = useCapabilities();
   const { id = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const selected = searchParams.get('txn') ?? '';
@@ -117,6 +121,11 @@ export default function FindingDetail() {
         </div>
         <aside className="flex min-w-0 flex-col gap-6" aria-label="Rule and review">
           <RuleCard rule={data.rule} thresholds={data.thresholds} />
+          <div className="grid gap-2">
+            <Button asChild variant="outline"><Link to={`/investigations/new?finding=${data.id}`}>Open investigation</Link></Button>
+            {capabilities.data?.capabilities.includes('assign_remediation') &&
+              <Button asChild variant="outline"><Link to={`/remediation/new?finding=${data.id}`}>Assign corrective action</Link></Button>}
+          </div>
           <DecisionPanel key={`decision-${data.updatedAt}`} finding={data} />
           <ReviewPanel key={data.updatedAt} finding={data} />
           {data.primaryTransactionId && (

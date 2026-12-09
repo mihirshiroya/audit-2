@@ -70,7 +70,7 @@ def action_row(action, today=None) -> dict:
 def action_detail(action, user) -> dict:
     granted = capabilities_for(user)
     is_owner = action.owner_id == user.pk
-    reviewer = Capability.ASSIGN_REMEDIATION in granted and not is_owner
+    reviewer = Capability.ASSIGN_REMEDIATION in granted and action.reviewer_id == user.pk and not is_owner
     return {
         **action_row(action),
         "description": action.description,
@@ -131,9 +131,7 @@ class ActionListCreate(RemediationAccess, generics.ListAPIView):
                 raise ValidationError({"status": "Unknown status."})
             queryset = queryset.filter(status=status)
         if params.get("overdue") in ("1", "true"):
-            queryset = queryset.exclude(status=CorrectiveAction.Status.CLOSED).filter(
-                due_date__lt=timezone.localdate()
-            )
+            queryset = queryset.exclude(status=CorrectiveAction.Status.CLOSED).filter(due_date__lt=timezone.localdate())
         if params.get("owner") == "me":
             queryset = queryset.filter(owner=self.request.user)
         finding = params.get("finding", "")
@@ -161,6 +159,7 @@ class ActionListCreate(RemediationAccess, generics.ListAPIView):
 
     @extend_schema(
         summary="Corrective actions (Business Owners only see their own)",
+        operation_id="remediation_list",
         parameters=[
             OpenApiParameter("status", OpenApiTypes.STR, enum=["active", *CorrectiveAction.Status.values]),
             OpenApiParameter("overdue", OpenApiTypes.BOOL),
@@ -330,10 +329,14 @@ class ActionReview(ActionObject, APIView):
 
 @extend_schema(tags=["remediation"])
 class ActionEvidenceFile(ActionObject, APIView):
-    @extend_schema(summary="Download a submitted evidence file", responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+    @extend_schema(
+        summary="Download a submitted evidence file", responses={(200, "application/octet-stream"): OpenApiTypes.BINARY}
+    )
     def get(self, request, action_id, evidence_id):
         action = self._action(request, action_id)
-        item = RemediationEvidence.objects.filter(action=action, pk=evidence_id).exclude(stored_path="").first() if action else None
+        if action is None:
+            return failure("File not found.", status=404)
+        item = RemediationEvidence.objects.filter(action=action, pk=evidence_id).exclude(stored_path="").first()
         if item is None or not file_exists(item.stored_path):
             return failure("File not found.", status=404)
         return attachment_response(item.stored_path, item.original_name, item.content_type)

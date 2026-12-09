@@ -1,6 +1,6 @@
 import type { FindingStatus, ReviewOutcome, Severity } from '../../api/detection';
 
-export const FINDING_FILTER_KEYS = ['search', 'engagement', 'rule', 'severity', 'status', 'department'] as const;
+export const FINDING_FILTER_KEYS = ['search', 'engagement', 'rule', 'severity', 'status', 'department', 'control'] as const;
 export type FindingFilterKey = (typeof FINDING_FILTER_KEYS)[number];
 
 export const SEVERITY_LABELS: Record<Severity, string> = { high: 'High', medium: 'Medium', low: 'Low' };

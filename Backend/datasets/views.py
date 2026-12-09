@@ -73,9 +73,9 @@ class DatasetListCreate(DataAccess, APIView):
         return success("Datasets", [dataset_payload(dataset) for dataset in datasets])
 
     @extend_schema(
-        summary="Upload CSV files as a new dataset version",
+        summary="Upload CSV or XLSX files as a new dataset version",
         description=f"Multipart fields: name, sourceSystem, optional datasetId, and files named "
-        f"{', '.join(f'{k}.csv' for k in KINDS)}.",
+        f"{', '.join(KINDS)} with a .csv or .xlsx extension.",
         request={"multipart/form-data": OpenApiTypes.OBJECT},
         responses=OpenApiTypes.OBJECT,
     )

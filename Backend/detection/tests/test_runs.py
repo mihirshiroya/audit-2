@@ -76,6 +76,8 @@ def test_run_completes_and_records_versions(audited):
         "R-004",
         "R-005",
         "R-006",
+        "R-007",
+        "R-008",
         "R-009",
         "R-010",
         "R-011",
@@ -86,7 +88,7 @@ def test_run_completes_and_records_versions(audited):
     assert run["summary"]["findings"] == Finding.objects.filter(engagement=engagement).count() > 0
 
     polled = auditor.get(f"/api/v1/runs/{run['id']}").data["data"]
-    assert polled["status"] == "completed" and len(polled["executions"]) == 11
+    assert polled["status"] == "completed" and len(polled["executions"]) == len(run["ruleVersions"])
     history = auditor.get(f"/api/v1/audits/{engagement.pk}/runs").data["data"]
     assert [r["id"] for r in history] == [run["id"]]
     actions = set(AuditEvent.objects.filter(entity_type="audit_run").values_list("action", flat=True))
@@ -118,7 +120,7 @@ def test_retry_does_not_duplicate_findings(audited):
     finding.refresh_from_db()
     assert finding.status == "under_review" and finding.review_note == "Checking"
     assert str(finding.first_run_id) == first["id"] and str(finding.last_run_id) == second["id"]
-    assert RuleExecution.objects.filter(run_id=second["id"]).count() == 11
+    assert RuleExecution.objects.filter(run_id=second["id"]).count() == len(first["ruleVersions"])
 
 
 def test_r001_finding_has_evidence_and_rule(audited):

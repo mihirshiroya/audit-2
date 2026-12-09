@@ -17,6 +17,14 @@ from .services import ReportError, generate_report, report_path
 
 class GenerateReportSerializer(serializers.Serializer):
     engagementId = serializers.UUIDField()
+    format = serializers.ChoiceField(choices=GeneratedReport.Format.choices, default=GeneratedReport.Format.PDF)
+
+
+REPORT_TYPES = {
+    "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
 
 
 def _person(user):
@@ -82,7 +90,7 @@ class ReportListCreate(ReportAccess, APIView):
         )
 
     @extend_schema(
-        summary="Generate a PDF report for an engagement's latest completed run (a new version each time)",
+        summary="Generate a PDF, DOCX or XLSX for an engagement's latest completed run",
         request=GenerateReportSerializer,
         responses={201: OpenApiTypes.OBJECT, 400: ApiError, 403: ApiError, 404: ApiError, 409: ApiError},
     )
@@ -97,7 +105,7 @@ class ReportListCreate(ReportAccess, APIView):
         if engagement is None:
             return failure("Engagement not found.", status=404)
         try:
-            report = generate_report(engagement=engagement, actor=request.user)
+            report = generate_report(engagement=engagement, actor=request.user, format=body.validated_data["format"])
         except ReportError as error:
             return failure(str(error), status=409)
         report = visible_reports(request).get(pk=report.pk)
@@ -117,9 +125,12 @@ class ReportDetail(ReportAccess, APIView):
 @extend_schema(tags=["reports"])
 class ReportFile(ReportAccess, APIView):
     @extend_schema(
-        summary="Download the report PDF (inline=1 to preview in the browser)",
+        summary="Download the stored report (inline=1 to preview a PDF in the browser)",
         parameters=[OpenApiParameter("inline", OpenApiTypes.BOOL)],
-        responses={(200, "application/pdf"): OpenApiTypes.BINARY, 404: ApiError},
+        responses={
+            **{(200, content_type): OpenApiTypes.BINARY for content_type in REPORT_TYPES.values()},
+            404: ApiError,
+        },
     )
     def get(self, request, report_id):
         report = visible_reports(request).filter(pk=report_id).first()
@@ -128,10 +139,10 @@ class ReportFile(ReportAccess, APIView):
         path = report_path(report)
         if not path.is_file():
             return failure("The report file is missing.", status=404)
-        inline = request.query_params.get("inline") in ("1", "true")
-        filename = f"{report.engagement.name[:80]} report v{report.version}.pdf".replace('"', "")
+        inline = report.format == GeneratedReport.Format.PDF and request.query_params.get("inline") in ("1", "true")
+        filename = f"{report.engagement.name[:80]} report v{report.version}.{report.format}".replace('"', "")
         response = FileResponse(
-            path.open("rb"), content_type="application/pdf", as_attachment=not inline, filename=filename
+            path.open("rb"), content_type=REPORT_TYPES[report.format], as_attachment=not inline, filename=filename
         )
         response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"

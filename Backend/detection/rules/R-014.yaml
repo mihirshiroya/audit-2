@@ -10,7 +10,8 @@ conditions:
   - field: count(purchase_order.goods_receipts)
     operator: equals
     value: 0
-thresholds: {}
+thresholds:
+  tolerance_ratio: 0.01
 policy_clause: '3.1'
 control_id: CTRL-002
 requires_human_review: true

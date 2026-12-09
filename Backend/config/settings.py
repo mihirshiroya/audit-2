@@ -49,6 +49,9 @@ INSTALLED_APPS = [
     "policies",
     "ai",
     "reports",
+    "cases",
+    "controls",
+    "remediation",
 ]
 # Only used to render report documents; no context processors are needed.
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True, "OPTIONS": {}}]

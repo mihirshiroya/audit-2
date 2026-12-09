@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from datetime import date
+from io import StringIO
 from pathlib import Path
 
 from django.conf import settings
@@ -26,6 +27,7 @@ from accounts.models import User
 from ai.models import AIStatus, PolicyAssessment
 from ai.provider import ai_enabled
 from ai.services import draft_assessment
+from datasets.services import MAX_FILE_BYTES, MAX_TOTAL_BYTES
 from detection.evaluation import evaluate_run
 from detection.models import AuditRun, Finding
 from organizations.models import Department, Membership, Organization
@@ -76,7 +78,13 @@ class Command(BaseCommand):
             started = time.perf_counter()
             load_generator().generate(options["rows"], options["seed"], scratch / "data")
             generation_s = time.perf_counter() - started
-            with override_settings(PRIVATE_UPLOAD_ROOT=scratch / "private"):
+            sizes = [path.stat().st_size for path in (scratch / "data").glob("*.csv")]
+            # The 100k synthetic benchmark intentionally exceeds the normal browser-upload limit.
+            with override_settings(
+                PRIVATE_UPLOAD_ROOT=scratch / "private",
+                DATASET_MAX_CSV_BYTES=max(MAX_FILE_BYTES, *sizes),
+                DATASET_MAX_TOTAL_BYTES=max(MAX_TOTAL_BYTES, sum(sizes)),
+            ):
                 metrics = self._run(scratch / "data", options)
         metrics["generationSeconds"] = round(generation_s, 2)
 
@@ -114,7 +122,7 @@ class Command(BaseCommand):
             )
             Membership.objects.create(user=user, organization=organization)
             users[role] = user
-        call_command("seed_policies", organization=organization.slug, stdout=open("/dev/null", "w"))  # noqa: SIM115
+        call_command("seed_policies", organization=organization.slug, stdout=StringIO())
 
         auditor = APIClient(SERVER_NAME="localhost")
         auditor.force_authenticate(users[User.Role.AUDITOR])

@@ -8,6 +8,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from audits.events import record_event
+from audits.models import AuditEngagement
 from datasets.models import DatasetVersion
 
 from .engine import RULES, Context, Hit, risk_score
@@ -43,9 +44,8 @@ def create_run(*, engagement, dataset_version, actor) -> AuditRun:
         raise RunError("The dataset belongs to another organization.")
     if dataset_version.status != DatasetVersion.Status.LOADED:
         raise RunError("Only a validated and loaded dataset version can be audited.")
-    number = (
-        AuditRun.objects.select_for_update().filter(engagement=engagement).aggregate(n=Max("number"))["n"] or 0
-    ) + 1
+    AuditEngagement.objects.select_for_update().get(pk=engagement.pk)
+    number = (AuditRun.objects.filter(engagement=engagement).aggregate(n=Max("number"))["n"] or 0) + 1
     run = AuditRun.objects.create(
         organization=engagement.organization,
         engagement=engagement,
@@ -127,7 +127,7 @@ def _save_hit(run: AuditRun, rule, hit: Hit) -> bool:
 
 def execute_run(run: AuditRun) -> AuditRun:
     """Run every enabled rule synchronously and persist progress after each one (Celery replaces this later)."""
-    rules = sync_rules()
+    rules = sync_rules(organization=run.organization)
     run.status = AuditRun.Status.RUNNING
     run.started_at = timezone.now()
     run.rule_versions = {code: rule.version for code, rule in rules.items()}

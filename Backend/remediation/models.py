@@ -95,3 +95,6 @@ class RemediationEvidence(models.Model):
 
     class Meta:
         ordering = ["action", "created_at"]
+
+    def __str__(self):
+        return f"{self.action.reference}: {self.kind}"

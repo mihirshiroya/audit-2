@@ -14,7 +14,7 @@ function useObjectUrl(blob: Blob | undefined) {
 }
 
 const fileName = (report: GeneratedReport) =>
-  `${report.engagement.name.slice(0, 80).replace(/[\\/:*?"<>|]/g, '')} report v${report.version}.pdf`;
+  `${report.engagement.name.slice(0, 80).replace(/[\\/:*?"<>|]/g, '')} report v${report.version}.${report.format}`;
 
 export function ReportPreview({ report }: { report: GeneratedReport }) {
   const file = useQuery({
@@ -24,6 +24,7 @@ export function ReportPreview({ report }: { report: GeneratedReport }) {
   });
   const url = useObjectUrl(file.data);
   const summary = report.summary;
+  const downloadLabel = `Download ${report.format.toUpperCase()}`;
 
   const facts: [string, string][] = [
     ['Findings in scope', formatCount(summary.findings ?? 0)],
@@ -48,11 +49,11 @@ export function ReportPreview({ report }: { report: GeneratedReport }) {
         {url ? (
           <Button asChild variant="outline" size="sm">
             <a href={url} download={fileName(report)}>
-              <Download aria-hidden="true" /> Download PDF
+              <Download aria-hidden="true" /> {downloadLabel}
             </a>
           </Button>
         ) : (
-          <Button variant="outline" size="sm" disabled><Download aria-hidden="true" /> Download PDF</Button>
+          <Button variant="outline" size="sm" disabled><Download aria-hidden="true" /> {downloadLabel}</Button>
         )}
       </div>
 
@@ -70,16 +71,16 @@ export function ReportPreview({ report }: { report: GeneratedReport }) {
       </p>
 
       {file.isPending ? (
-        <PageSkeleton label="Loading report preview" rows={8} />
+        <PageSkeleton label="Loading report file" rows={4} />
       ) : file.isError ? (
-        <ErrorState title="Unable to load the PDF" onRetry={() => void file.refetch()} />
-      ) : (
+        <ErrorState title="Unable to load the report file" onRetry={() => void file.refetch()} />
+      ) : report.format === 'pdf' ? (
         <iframe
           title={`Preview of ${report.title} v${report.version}`}
           src={url}
           className="h-[70vh] min-h-96 w-full rounded-lg border border-border bg-muted"
         />
-      )}
+      ) : null}
     </section>
   );
 }

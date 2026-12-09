@@ -40,7 +40,7 @@ export const workspaceGroups: WorkspaceGroup[] = [
     items: [
       { path: '/policies', label: 'Policies', icon: FileText, anyOf: ['run_audit'], description: 'Policy versions and clauses will appear here.' },
       { path: '/reports', label: 'Reports', icon: ChartNoAxesCombined, anyOf: ['view_reports'], description: 'Published audit reports in your scope will appear here.' },
-      { path: '/ai', label: 'AI', icon: Bot, anyOf: ['investigate'], description: 'Policy-backed assessment drafts will appear here for review.' },
+      { path: '/ai', label: 'AI', icon: Bot, anyOf: ['investigate'], description: 'Policy retrieval metrics and labeled evaluation cases.' },
     ],
   },
   {
@@ -84,6 +84,13 @@ export const getBreadcrumbs = (pathname: string) => {
 
   const finding = /^\/findings\/([^/]+)$/.exec(pathname);
   if (finding) return [{ path: '/findings', label: 'Findings' }, { path: pathname, label: 'Finding' }];
+
+  const detail = /^\/(vendors|investigations|controls|remediation)\/([^/]+)$/.exec(pathname);
+  if (detail) {
+    const parent = workspaceRoutes.find(route => route.path === `/${detail[1]}`);
+    const labels = { vendors: 'Vendor', investigations: 'Case', controls: 'Control', remediation: 'Corrective action' };
+    if (parent) return [parent, { path: pathname, label: detail[2] === 'new' ? 'New' : labels[detail[1] as keyof typeof labels] }];
+  }
 
   const current = [...workspaceRoutes, ...accountRoutes].find(route => route.path === pathname);
   return current ? [current] : [];

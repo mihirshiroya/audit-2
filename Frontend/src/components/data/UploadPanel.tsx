@@ -36,7 +36,10 @@ export function UploadPanel({ datasets, onUploaded }: UploadPanelProps) {
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
-    accept: { 'text/csv': ['.csv'] },
+    accept: {
+      'text/csv': ['.csv'],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+    },
     maxSize: MAX_FILE_BYTES,
     noClick: true,
     noKeyboard: true,
@@ -70,11 +73,11 @@ export function UploadPanel({ datasets, onUploaded }: UploadPanelProps) {
       }}
     >
       <div>
-        <h2 id="upload-title" className="text-lg font-semibold tracking-tight">Upload CSV files</h2>
+        <h2 id="upload-title" className="text-lg font-semibold tracking-tight">Upload CSV or XLSX files</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">
           One file per table, named after it: <code className="text-xs">vendors.csv</code>,{' '}
           <code className="text-xs">employees.csv</code>, <code className="text-xs">transactions.csv</code> and the related
-          procure-to-pay files. Each file can be up to 10 MB.
+          procure-to-pay files. Use one worksheet per XLSX file and format codes as text. Each file can be up to 10 MB.
         </p>
       </div>
 
@@ -114,11 +117,11 @@ export function UploadPanel({ datasets, onUploaded }: UploadPanelProps) {
           isDragActive ? 'border-primary bg-primary/5' : 'border-input bg-background'
         }`}
       >
-        <input {...getInputProps()} aria-label="CSV files" />
+        <input {...getInputProps()} aria-label="CSV or XLSX files" />
         <span className="grid size-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
           <Upload className="size-5" aria-hidden="true" />
         </span>
-        <p className="text-sm font-medium">{isDragActive ? 'Drop the files here' : 'Drag CSV files here'}</p>
+        <p className="text-sm font-medium">{isDragActive ? 'Drop the files here' : 'Drag CSV or XLSX files here'}</p>
         <Button type="button" variant="outline" size="sm" onClick={open}>Choose files</Button>
       </div>
 

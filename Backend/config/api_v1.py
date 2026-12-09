@@ -1,9 +1,12 @@
 from django.urls import path
 
 from accounts.v1_views import my_capabilities
-from ai.views import AIStatusView, FindingAssessments
+from ai.views import AIEvaluation, AIStatusView, FindingAssessments
 from audits.views import AuditLogList, EngagementDetail, EngagementListCreate, EngagementTransition
+from cases import views as cases
+from controls import views as controls
 from datasets.views import DatasetListCreate, DatasetSchema, DatasetValidate, DatasetVersionDetail
+from detection.settings_views import RuleSettings, RuleSettingsDetail
 from detection.views import (
     Dashboard,
     EngagementRuns,
@@ -14,9 +17,11 @@ from detection.views import (
     RuleList,
     RunDetail,
 )
+from ledger.vendor_views import VendorList, VendorRisk
 from ledger.views import TransactionDetail, TransactionFilters, TransactionList
 from organizations.views import current_organization
 from policies.views import PolicyClauses, PolicyListCreate
+from remediation import views as remediation
 from reports.views import ReportDetail, ReportFile, ReportListCreate
 
 # Audit apps register their routes here as they are added (PRD §12).
@@ -29,6 +34,8 @@ urlpatterns = [
     path("audits/<uuid:engagement_id>/runs", EngagementRuns.as_view(), name="v1-audit-runs"),
     path("runs/<uuid:run_id>", RunDetail.as_view(), name="v1-run-detail"),
     path("rules", RuleList.as_view(), name="v1-rules"),
+    path("settings/rules", RuleSettings.as_view(), name="v1-rule-settings"),
+    path("settings/rules/<str:code>", RuleSettingsDetail.as_view(), name="v1-rule-settings-detail"),
     path("findings", FindingList.as_view(), name="v1-findings"),
     path("findings/filters", FindingFilters.as_view(), name="v1-finding-filters"),
     path("findings/<uuid:finding_id>", FindingDetail.as_view(), name="v1-finding-detail"),
@@ -41,6 +48,7 @@ urlpatterns = [
     path("reports/<uuid:report_id>", ReportDetail.as_view(), name="v1-report-detail"),
     path("reports/<uuid:report_id>/file", ReportFile.as_view(), name="v1-report-file"),
     path("ai/status", AIStatusView.as_view(), name="v1-ai-status"),
+    path("ai/evaluation", AIEvaluation.as_view(), name="v1-ai-evaluation"),
     path("audit-logs", AuditLogList.as_view(), name="v1-audit-logs"),
     path("datasets", DatasetListCreate.as_view(), name="v1-datasets"),
     path("datasets/schema", DatasetSchema.as_view(), name="v1-dataset-schema"),
@@ -53,4 +61,22 @@ urlpatterns = [
     path("transactions", TransactionList.as_view(), name="v1-transactions"),
     path("transactions/filters", TransactionFilters.as_view(), name="v1-transaction-filters"),
     path("transactions/<uuid:transaction_id>", TransactionDetail.as_view(), name="v1-transaction-detail"),
+    path("vendors", VendorList.as_view(), name="v1-vendors"),
+    path("vendors/<uuid:vendor_id>/risk", VendorRisk.as_view(), name="v1-vendor-risk"),
+    path("cases", cases.CaseListCreate.as_view(), name="v1-cases"),
+    path("cases/options", cases.CaseOptions.as_view(), name="v1-case-options"),
+    path("cases/<uuid:case_id>", cases.CaseDetail.as_view(), name="v1-case-detail"),
+    path("cases/<uuid:case_id>/transition", cases.CaseTransition.as_view(), name="v1-case-transition"),
+    path("cases/<uuid:case_id>/comments", cases.CaseComments.as_view(), name="v1-case-comments"),
+    path("cases/<uuid:case_id>/attachments", cases.CaseAttachments.as_view(), name="v1-case-attachments"),
+    path("cases/<uuid:case_id>/attachments/<uuid:attachment_id>", cases.CaseAttachmentFile.as_view()),
+    path("remediation", remediation.ActionListCreate.as_view(), name="v1-remediation"),
+    path("remediation/options", remediation.ActionOptions.as_view(), name="v1-remediation-options"),
+    path("remediation/<uuid:action_id>", remediation.ActionDetail.as_view(), name="v1-remediation-detail"),
+    path("remediation/<uuid:action_id>/start", remediation.ActionStart.as_view(), name="v1-remediation-start"),
+    path("remediation/<uuid:action_id>/evidence", remediation.ActionEvidence.as_view(), name="v1-remediation-evidence"),
+    path("remediation/<uuid:action_id>/evidence/<uuid:evidence_id>", remediation.ActionEvidenceFile.as_view()),
+    path("remediation/<uuid:action_id>/review", remediation.ActionReview.as_view(), name="v1-remediation-review"),
+    path("controls/rcm", controls.ControlMatrix.as_view(), name="v1-control-matrix"),
+    path("controls/<uuid:control_id>/tests", controls.ControlTests.as_view(), name="v1-control-tests"),
 ]

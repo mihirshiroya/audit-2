@@ -82,3 +82,16 @@ class LLMLog(models.Model):
 
     def __str__(self):
         return f"{self.model} attempt {self.attempt}: {self.status}"
+
+
+class PolicyEvaluation(models.Model):
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="+")
+    corpus_sha256 = models.CharField(max_length=64)
+    metrics = models.JSONField()
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.metrics.get('model', 'Policy evaluation')} on {self.created_at:%Y-%m-%d}"

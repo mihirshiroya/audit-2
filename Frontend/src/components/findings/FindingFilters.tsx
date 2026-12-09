@@ -46,6 +46,7 @@ export function FindingFilters({ filters, options, onChange }: FindingFiltersPro
       {select('severity', 'Severity', 'All severities', (options?.severities ?? []).map(value => ({ value, label: SEVERITY_LABELS[value] })))}
       {select('status', 'Status', 'All statuses', options?.statuses.map(status => ({ value: status.value, label: status.label })) ?? [])}
       {select('department', 'Department', 'All departments', options?.departments.map(dept => ({ value: dept.id, label: dept.name })) ?? [])}
+      {filters.control && select('control', 'Mapped control', 'All controls', [{ value: filters.control, label: filters.control }])}
       {((options?.engagements.length ?? 0) > 1 || filters.engagement) &&
         select('engagement', 'Engagement', 'All engagements', options?.engagements.map(item => ({ value: item.id, label: item.name })) ?? [])}
       <div className="flex items-end">

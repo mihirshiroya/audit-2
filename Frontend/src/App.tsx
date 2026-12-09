@@ -35,12 +35,21 @@ import FindingDetail from './pages/findings/FindingDetail';
 import FindingsList from './pages/findings/FindingsList';
 import Policies from './pages/policies/Policies';
 import Reports from './pages/reports/Reports';
+import AIEvaluation from './pages/assurance/AIEvaluation';
+import { ControlDetail, Controls } from './pages/assurance/Controls';
+import { InvestigationDetail, Investigations, NewCase } from './pages/assurance/Investigations';
+import { ActionDetail, NewAction, Remediation } from './pages/assurance/Remediation';
+import RuleSettings from './pages/assurance/RuleSettings';
+import { VendorDetail, Vendors } from './pages/assurance/Vendors';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
-const dedicatedPages = new Set(['/dashboard', '/admin', '/engagements', '/audit-logs', '/data', '/transactions', '/findings', '/policies', '/reports']);
+const dedicatedPages = new Set([
+  '/dashboard', '/admin', '/engagements', '/audit-logs', '/data', '/transactions', '/findings', '/policies', '/reports',
+  '/vendors', '/investigations', '/controls', '/remediation', '/settings', '/ai',
+]);
 const sections = workspaceRoutes.filter(route => !dedicatedPages.has(route.path));
 
 function AppRoutes() {
@@ -74,7 +83,23 @@ function AppRoutes() {
           <Route element={<ProtectedRoute anyOf={['investigate']}><Outlet /></ProtectedRoute>}>
             <Route path="/findings" element={<FindingsList />} />
             <Route path="/findings/:id" element={<FindingDetail />} />
+            <Route path="/vendors" element={<Vendors />} />
+            <Route path="/vendors/:id" element={<VendorDetail />} />
+            <Route path="/investigations" element={<Investigations />} />
+            <Route path="/investigations/new" element={<NewCase />} />
+            <Route path="/investigations/:id" element={<InvestigationDetail />} />
+            <Route path="/ai" element={<AIEvaluation />} />
           </Route>
+          <Route element={<ProtectedRoute anyOf={['run_audit']}><Outlet /></ProtectedRoute>}>
+            <Route path="/controls" element={<Controls />} />
+            <Route path="/controls/:id" element={<ControlDetail />} />
+          </Route>
+          <Route element={<ProtectedRoute anyOf={['assign_remediation', 'submit_evidence']}><Outlet /></ProtectedRoute>}>
+            <Route path="/remediation" element={<Remediation />} />
+            <Route path="/remediation/:id" element={<ActionDetail />} />
+          </Route>
+          <Route path="/remediation/new" element={<ProtectedRoute anyOf={['assign_remediation']}><NewAction /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute anyOf={['manage_users']}><RuleSettings /></ProtectedRoute>} />
           <Route path="/policies" element={<ProtectedRoute anyOf={['run_audit']}><Policies /></ProtectedRoute>} />
           <Route path="/reports" element={<ProtectedRoute anyOf={['view_reports']}><Reports /></ProtectedRoute>} />
           {sections.map(route => (

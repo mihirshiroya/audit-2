@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import math
 import re
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from itertools import groupby
+from statistics import median
 
 from common.pii import mask_account, mask_text
 from datasets.services import LOCAL_TZ
@@ -21,6 +23,7 @@ from ledger.models import (
     GoodsReceipt,
     Invoice,
     PurchaseOrder,
+    PurchaseOrderItem,
     Transaction,
     Vendor,
     VendorBankHistory,
@@ -81,6 +84,7 @@ class Context:
         transactions: Iterable[Transaction],
         invoices: Iterable[Invoice] = (),
         purchase_orders: Iterable[PurchaseOrder] = (),
+        purchase_items: Iterable[PurchaseOrderItem] = (),
         receipts: Iterable[GoodsReceipt] = (),
         bank_history: Iterable[VendorBankHistory] = (),
         employees: Iterable[Employee] = (),
@@ -90,6 +94,9 @@ class Context:
         self.active = [t for t in self.transactions if t.status not in INACTIVE_STATUSES]
         self.invoices = list(invoices)
         self.purchase_orders = list(purchase_orders)
+        self.items_by_po = defaultdict(list)
+        for item in purchase_items:
+            self.items_by_po[item.purchase_order_id].append(item)
         self.vendors = list(vendors)
         self.employees = list(employees)
         self.receipts_by_po = defaultdict(list)
@@ -124,6 +131,7 @@ class Context:
             ),
             invoices=Invoice.objects.filter(**scope).select_related("vendor", "purchase_order"),
             purchase_orders=PurchaseOrder.objects.filter(**scope),
+            purchase_items=PurchaseOrderItem.objects.filter(**scope),
             receipts=GoodsReceipt.objects.filter(**scope),
             bank_history=VendorBankHistory.objects.filter(**scope).select_related("vendor"),
             employees=Employee.objects.filter(**scope),
@@ -510,6 +518,88 @@ def r009_amount_mismatch(ctx: Context, thresholds: dict) -> list[Hit]:
     return hits
 
 
+def r007_unusual_vendor_payment(ctx: Context, thresholds: dict) -> list[Hit]:
+    minimum = _threshold(thresholds, "minimum_amount", 500000)
+    multiple = _threshold(thresholds, "median_multiple", 8)
+    min_history = int(thresholds.get("min_history", 12))
+    groups = defaultdict(list)
+    for txn in ctx.active:
+        if txn.vendor_id and txn.payment_id and txn.amount > 0:
+            groups[(txn.vendor_id, txn.currency)].append(txn)
+    hits = []
+    for entries in groups.values():
+        history = deque(maxlen=max(min_history, 60))
+        seen_payments = set()
+        entries.sort(key=lambda txn: (txn.payment.payment_date, txn.code))
+        for _, day_entries in groupby(entries, key=lambda txn: txn.payment.payment_date):
+            new_amounts = []
+            for txn in day_entries:
+                if txn.payment_id in seen_payments:
+                    continue
+                seen_payments.add(txn.payment_id)
+                amount = txn.payment.amount
+                if amount <= 0:
+                    continue
+                if len(history) >= min_history and amount >= minimum:
+                    baseline = median(history)
+                    if amount > multiple * baseline:
+                        hits.append(
+                            _hit(
+                                ("R-007", txn.payment.reference),
+                                f"Unusual payment to {txn.vendor.name}",
+                                f"{txn.payment.reference} was {amount:,.2f} {txn.currency}, above {multiple} times "
+                                f"the median of {len(history)} prior payments ({baseline:,.2f} {txn.currency}).",
+                                [flagged(txn, exposure=ZERO, label="Unusual vendor payment")],
+                                facts={"historicalMedian": str(baseline), "priorPayments": len(history)},
+                            )
+                        )
+                new_amounts.append(amount)
+            history.extend(new_amounts)
+    return hits
+
+
+def r008_benford(ctx: Context, thresholds: dict) -> list[Hit]:
+    minimum = max(500, int(thresholds.get("min_population", 500)))
+    effect = float(thresholds.get("min_mad", 0.025))
+    groups = defaultdict(list)
+    for txn in ctx.active:
+        if txn.amount > 0:
+            groups[(txn.department_id, txn.gl_account, txn.currency)].append(txn)
+    hits = []
+    for (department, account, currency), entries in groups.items():
+        if not account or len(entries) < minimum:
+            continue
+        amounts = sorted(txn.amount for txn in entries)
+        n = len(amounts)
+        if amounts[n * 9 // 10] < 10 * amounts[n // 10] or len(set(amounts)) < n / 2:
+            continue
+        observed = [0] * 9
+        for amount in amounts:
+            observed[amount.as_tuple().digits[0] - 1] += 1
+        expected = [math.log10(1 + 1 / digit) for digit in range(1, 10)]
+        chi_squared = sum(
+            (count - n * share) ** 2 / (n * share) for count, share in zip(observed, expected, strict=True)
+        )
+        mad = sum(abs(count / n - share) for count, share in zip(observed, expected, strict=True)) / 9
+        # Eight degrees of freedom and p < .001. Also require a minimum practical deviation.
+        if chi_squared <= 26.124 or mad < effect:
+            continue
+        primary = max(entries, key=lambda txn: (txn.posting_date, txn.code))
+        facts = {"population": n, "currency": currency, "observed": observed, "chiSquared": chi_squared, "mad": mad}
+        hits.append(
+            _hit(
+                ("R-008", department or "", account, currency),
+                f"First-digit deviation in GL {account} ({currency})",
+                f"{n} positive postings in one department, GL account and currency diverge from the expected "
+                "first-digit distribution. Inspect the population as a group.",
+                [Evidence("reference", "ledger_population", account, "First-digit distribution", facts)],
+                primary=primary,
+                facts=facts,
+            )
+        )
+    return hits
+
+
 def r010_approval_limit(ctx: Context, thresholds: dict) -> list[Hit]:
     candidates = []
     for txn in ctx.active:
@@ -625,21 +715,82 @@ def r013_recent_bank_change(ctx: Context, thresholds: dict) -> list[Hit]:
 
 
 def r014_missing_receipt(ctx: Context, thresholds: dict) -> list[Hit]:
-    grouped: dict[str, list[Transaction]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[Transaction]] = defaultdict(list)
+    match_data = {}
+    tolerance = _threshold(thresholds, "tolerance_ratio", 0.01)
     for txn in ctx.active:
-        if txn.purchase_order_id and not ctx.receipts_by_po.get(txn.purchase_order_id):
-            grouped[txn.purchase_order.number].append(txn)
+        invoice = txn.invoice if txn.invoice_id else None
+        po = txn.purchase_order if txn.purchase_order_id else invoice.purchase_order if invoice else None
+        if po is None or txn.amount <= 0:
+            continue
+        payment = txn.payment if txn.payment_id else None
+        paid_on = payment.payment_date if payment else local_date(txn.posting_date)
+        receipts = [
+            receipt
+            for receipt in ctx.receipts_by_po.get(po.pk, [])
+            if receipt.received_date <= paid_on
+            and receipt.quantity_received > 0
+            and receipt.status.casefold() not in {"cancelled", "reversed", "rejected", "returned"}
+        ]
+        items = ctx.items_by_po.get(po.pk, [])
+        reason = ""
+        if not receipts:
+            reason = "no goods receipt"
+        elif invoice and (
+            invoice.purchase_order_id != po.pk
+            or invoice.vendor_id != po.vendor_id
+            or invoice.currency != po.currency
+            or (
+                payment
+                and (
+                    payment.invoice_id != invoice.pk
+                    or payment.vendor_id != invoice.vendor_id
+                    or payment.currency != invoice.currency
+                )
+            )
+            or (txn.vendor_id and txn.vendor_id != po.vendor_id)
+            or txn.currency != po.currency
+        ):
+            reason = "inconsistent order, invoice or payment references"
+        elif invoice and items and not any(receipt.status.casefold() == "complete" for receipt in receipts):
+            quantity = sum((receipt.quantity_received for receipt in receipts), ZERO)
+            ceiling = ZERO
+            # Receipts have no per-item key. Value the received quantity using the most expensive possible
+            # allocation to avoid treating a legitimate partial delivery as an exception.
+            valued_items = [(item.amount / item.quantity, item.quantity) for item in items if item.quantity > 0]
+            for unit_price, ordered in sorted(valued_items, reverse=True):
+                received = min(quantity, ordered)
+                ceiling += received * unit_price
+                quantity -= received
+            if valued_items and invoice.amount > ceiling * (1 + tolerance):
+                reason = "invoice exceeds the value supported by receipts"
+        if reason:
+            key = (po.number, invoice.code if invoice and reason != "no goods receipt" else "", reason)
+            grouped[key].append(txn)
+            match_data[key] = po, invoice if key[1] else None, receipts, reason
     hits = []
-    for number, txns in grouped.items():
-        po = txns[0].purchase_order
-        evidence = [flagged(t, label="Paid without a receipt") for t in txns]
-        evidence.append(po_ref(po, {"goods_receipts": 0}))
+    for key, txns in grouped.items():
+        po, invoice, receipts, reason = match_data[key]
+        number = po.number
+        evidence = [flagged(t, label="Unmatched payment") for t in txns]
+        evidence.append(po_ref(po, {"goods_receipts": len(receipts)}))
+        if invoice:
+            evidence.append(invoice_ref(invoice))
+        evidence.extend(
+            Evidence(
+                "reference",
+                "goods_receipt",
+                receipt.number,
+                "Goods receipt",
+                {"receivedOn": receipt.received_date.isoformat(), "quantity": str(receipt.quantity_received)},
+            )
+            for receipt in receipts
+        )
         hits.append(
             _hit(
-                ("R-014", number),
-                f"{po.number} paid with no goods receipt",
-                f"{_rupees(sum((abs(t.amount) for t in txns), ZERO))} was paid against purchase order {po.number}, "
-                "but no goods receipt is recorded for it.",
+                ("R-014", number) if reason == "no goods receipt" else ("R-014", *key),
+                f"{number} paid with {reason}",
+                f"Payment against purchase order {number} could not be reconciled as of the payment date: {reason}.",
                 evidence,
             )
         )
@@ -653,6 +804,8 @@ RULES: dict[str, Callable[[Context, dict], list[Hit]]] = {
     "R-004": r004_missing_po,
     "R-005": r005_employee_vendor_match,
     "R-006": r006_weekend_payment,
+    "R-007": r007_unusual_vendor_payment,
+    "R-008": r008_benford,
     "R-009": r009_amount_mismatch,
     "R-010": r010_approval_limit,
     "R-011": r011_inactive_vendor,

@@ -1,8 +1,4 @@
-"""Upload, validate and load procure-to-pay CSVs.
-
-Uploads are parsed with the csv module only (no pandas eval, no formulas), stored outside any served directory
-under PRIVATE_UPLOAD_ROOT/<org>/<version>/<kind>.csv, and loaded into the ledger only after validation.
-"""
+"""Normalize CSV and XLSX uploads to private CSVs and load them only after validation."""
 
 import csv
 import hashlib
@@ -10,12 +6,17 @@ import io
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from lxml.etree import XMLSyntaxError
+from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 from audits.events import record_event
 from common.pii import mask_value
@@ -38,6 +39,7 @@ MAX_TOTAL_BYTES = 50 * 1024 * 1024
 MAX_ROWS = 200_000
 MAX_COLUMNS = 100
 MAX_REJECTED_DETAILS = 500
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 ALLOWED_CONTENT_TYPES = {
     "text/csv",
     "application/csv",
@@ -71,11 +73,12 @@ def _read_csv(upload) -> tuple[bytes, list[str], int]:
         raise UploadError("Only .csv files are accepted.", {name: "Not a CSV file."})
     if (upload.content_type or "").split(";")[0].strip().lower() not in ALLOWED_CONTENT_TYPES:
         raise UploadError("Unsupported file type.", {name: f"Content type {upload.content_type} is not allowed."})
-    if upload.size > MAX_FILE_BYTES:
-        raise UploadError("File is too large.", {name: f"Files must be {MAX_FILE_BYTES // (1024 * 1024)} MB or less."})
-    raw = upload.read(MAX_FILE_BYTES + 1)
-    if len(raw) > MAX_FILE_BYTES:
-        raise UploadError("File is too large.", {name: f"Files must be {MAX_FILE_BYTES // (1024 * 1024)} MB or less."})
+    limit = getattr(settings, "DATASET_MAX_CSV_BYTES", MAX_FILE_BYTES)
+    if upload.size > limit:
+        raise UploadError("File is too large.", {name: f"Files must be {limit // (1024 * 1024)} MB or less."})
+    raw = upload.read(limit + 1)
+    if len(raw) > limit:
+        raise UploadError("File is too large.", {name: f"Files must be {limit // (1024 * 1024)} MB or less."})
     if b"\x00" in raw:
         raise UploadError("File is not a text CSV.", {name: "Binary content is not allowed."})
     try:
@@ -106,11 +109,54 @@ def _storage_dir(version: DatasetVersion) -> Path:
     return Path(settings.PRIVATE_UPLOAD_ROOT) / str(version.dataset.organization_id) / str(version.pk)
 
 
+def _read_export(upload):
+    name = upload.name
+    if Path(name).suffix.lower() != ".xlsx":
+        return _read_csv(upload)
+    if upload.content_type not in {XLSX_CONTENT_TYPE, "application/octet-stream", "", None}:
+        raise UploadError("Unsupported workbook type.", {name: "Upload an XLSX workbook."})
+    raw = upload.read(MAX_FILE_BYTES + 1)
+    if len(raw) > MAX_FILE_BYTES:
+        raise UploadError("Workbook is too large.", {name: "Files must be 10 MB or less."})
+    try:
+        archive = io.BytesIO(raw)
+        with ZipFile(archive) as workbook_zip:
+            entries = workbook_zip.infolist()
+            if len(entries) > 1000 or sum(entry.file_size for entry in entries) > MAX_TOTAL_BYTES:
+                raise UploadError("Workbook expands beyond the upload limit.", {name: "Reduce the workbook size."})
+        book = load_workbook(archive, read_only=True, data_only=False, keep_links=False)
+        try:
+            if len(book.worksheets) != 1:
+                raise UploadError("Use one worksheet per workbook.", {name: "Put each table in its own file."})
+            sheet = book.worksheets[0]
+            sheet.reset_dimensions()
+            stream = io.StringIO(newline="")
+            writer = csv.writer(stream)
+            for index, cells in enumerate(sheet.iter_rows()):
+                if index > MAX_ROWS or len(cells) > MAX_COLUMNS:
+                    raise UploadError("Too many workbook rows or columns.", {name: "Reduce the size of the sheet."})
+                if any(cell.data_type in {"f", "e"} for cell in cells):
+                    raise UploadError(
+                        "Workbook cells must contain values.", {name: f"Formula or error on row {index + 1}."}
+                    )
+                values = [cell.value for cell in cells]
+                if any(value is not None for value in values) or index == 0:
+                    writer.writerow(values)
+                if stream.tell() > MAX_FILE_BYTES:
+                    raise UploadError("Workbook data is too large.", {name: "Reduce the size of the sheet."})
+        finally:
+            book.close()
+    except (BadZipFile, InvalidFileException, XMLSyntaxError, ValueError, KeyError, TypeError, OSError):
+        raise UploadError("Invalid XLSX workbook.", {name: "The workbook could not be read."}) from None
+    return _read_csv(SimpleUploadedFile(f"{Path(name).stem}.csv", stream.getvalue().encode(), content_type="text/csv"))
+
+
 def create_upload(*, organization, actor, name: str, source_system: str, files, dataset: Dataset | None = None):
     if not files:
-        raise UploadError("Attach at least one CSV file.", {"files": "No files were uploaded."})
-    if sum(upload.size for upload in files) > MAX_TOTAL_BYTES:
-        limit = MAX_TOTAL_BYTES // (1024 * 1024)
+        raise UploadError("Attach at least one CSV or XLSX file.", {"files": "No files were uploaded."})
+    total_limit = getattr(settings, "DATASET_MAX_TOTAL_BYTES", MAX_TOTAL_BYTES)
+    if sum(upload.size for upload in files) > total_limit:
+        limit = total_limit // (1024 * 1024)
         raise UploadError("Upload is too large.", {"files": f"Total size must be {limit} MB or less."})
     parsed, errors = {}, {}
     for upload in files:
@@ -119,15 +165,17 @@ def create_upload(*, organization, actor, name: str, source_system: str, files, 
             errors[upload.name] = "Ground-truth labels cannot be uploaded as audit data."
             continue
         if kind not in KINDS:
-            errors[upload.name] = f"Unknown file. Expected one of: {', '.join(sorted(KINDS))}.csv"
+            errors[upload.name] = (
+                f"Unknown table. Use a .csv or .xlsx file named for one of: {', '.join(sorted(KINDS))}."
+            )
             continue
         if kind in parsed:
-            errors[upload.name] = f"{kind}.csv was attached twice."
+            errors[upload.name] = f"The {kind} table was attached twice."
             continue
         try:
-            parsed[kind] = (upload.name, *_read_csv(upload))
+            parsed[kind] = (upload.name, *_read_export(upload))
         except UploadError as error:
-            errors.update(error.errors)
+            errors[upload.name] = next(iter(error.errors.values()), str(error))
     if errors:
         raise UploadError("Some files were rejected.", errors)
 
@@ -136,6 +184,8 @@ def create_upload(*, organization, actor, name: str, source_system: str, files, 
             dataset = Dataset.objects.create(
                 organization=organization, name=name, source_system=source_system, created_by=actor
             )
+        else:
+            dataset = Dataset.objects.select_for_update().get(pk=dataset.pk)
         number = (dataset.versions.aggregate(top=Max("number"))["top"] or 0) + 1
         version = DatasetVersion.objects.create(dataset=dataset, number=number, uploaded_by=actor)
         directory = _storage_dir(version)
@@ -152,7 +202,7 @@ def create_upload(*, organization, actor, name: str, source_system: str, files, 
                 sha256=hashlib.sha256(raw).hexdigest(),
                 columns=headers,
                 row_count=rows,
-                column_mapping=suggest_mapping(kind, headers),
+                column_mapping=suggest_mapping(kind, headers, dataset.source_system),
             )
         record_event(
             organization=organization,

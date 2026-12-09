@@ -18,6 +18,7 @@ from ledger.models import (
     Invoice,
     Payment,
     PurchaseOrder,
+    PurchaseOrderItem,
     Transaction,
     Vendor,
     VendorBankHistory,
@@ -27,6 +28,59 @@ from organizations.models import Department, Organization
 THRESHOLDS = {d["id"]: d["thresholds"] for d in load_definitions()}
 MONDAY = datetime(2025, 6, 2, 10, 0, tzinfo=LOCAL_TZ)
 SATURDAY = datetime(2025, 6, 7, 11, 0, tzinfo=LOCAL_TZ)
+
+
+def test_r007_uses_only_prior_payments_in_the_same_currency():
+    ledger = Ledger()
+    vendor = ledger.vendor()
+    for offset in range(1, 14):
+        moment = MONDAY - timedelta(days=offset)
+        ledger.txn(50_000, vendor=vendor, posted=moment, paid_on=moment.date())
+    journal = ledger.txn(900_000, vendor=vendor)
+    unusual = ledger.txn(900_000, vendor=vendor, posted=SATURDAY, paid_on=SATURDAY.date())
+    foreign = ledger.txn(900_000, vendor=vendor, posted=SATURDAY, paid_on=SATURDAY.date())
+    foreign.currency = "USD"
+    reversal = ledger.txn(900_000, vendor=vendor, paid_on=SATURDAY.date(), status="reversed")
+
+    hits = engine.r007_unusual_vendor_payment(ledger.context(), THRESHOLDS["R-007"])
+    assert [hit.primary for hit in hits] == [unusual]
+    assert all(hit.primary not in (journal, foreign, reversal) and hit.exposure == 0 for hit in hits)
+
+
+def test_r008_requires_an_eligible_population():
+    ledger = Ledger()
+    for index in range(700):
+        # All values lead with nine, but span three orders of magnitude.
+        power, offset = divmod(index, 234)
+        amount = D(900 + offset / 3) * 10**power
+        ledger.txn(amount).gl_account = "6200"
+    hits = engine.r008_benford(ledger.context(), THRESHOLDS["R-008"])
+    assert len(hits) == 1
+    assert hits[0].facts["population"] == 700 and hits[0].exposure == 0
+    assert not engine.r008_benford(engine.Context(transactions=ledger.txns[:400]), THRESHOLDS["R-008"])
+    for txn in ledger.txns:
+        txn.amount = D("999.99")
+    assert not engine.r008_benford(ledger.context(), THRESHOLDS["R-008"])
+
+
+def test_three_way_match_handles_partial_delivery_and_receipts_after_payment():
+    ledger = Ledger()
+    vendor = ledger.vendor()
+    po = ledger.po(vendor, ledger.employee(), 1000)
+    item = PurchaseOrderItem(purchase_order=po, quantity=D(10), amount=D(1000))
+    ledger.receipt(po, quantity_received=D(4), status="partial")
+    ledger.receipt(po, quantity_received=D(10), status="complete", received_date=SATURDAY.date())
+    matched = ledger.invoice(vendor, 400, po)
+    excess = ledger.invoice(vendor, 700, po)
+    ledger.txn(400, vendor=vendor, po=po, invoice=matched, paid_on=MONDAY.date())
+    early = ledger.txn(700, vendor=vendor, po=po, invoice=excess, paid_on=MONDAY.date())
+    ledger.txn(700, vendor=vendor, po=po, invoice=excess, paid_on=SATURDAY.date())
+    hits = engine.r014_missing_receipt(
+        engine.Context(transactions=ledger.txns, purchase_items=[item], receipts=ledger.receipts),
+        THRESHOLDS["R-014"],
+    )
+    assert [hit.primary for hit in hits] == [early]
+    assert any(entry.entity_type == "goods_receipt" for entry in hits[0].evidence)
 
 
 def D(value) -> Decimal:

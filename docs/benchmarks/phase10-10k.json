@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-09",
+  "rows": 10000,
+  "seed": 7,
+  "acceptedTransactions": 10000,
+  "ingestionSeconds": 22.88,
+  "detectionSeconds": 8.12,
+  "runStatus": "completed",
+  "findings": 280,
+  "evaluation": {
+    "transactions": 10000,
+    "anomalies": 230,
+    "flagged": 276,
+    "truePositives": 224,
+    "falsePositives": 52,
+    "recall": 0.9739,
+    "precision": 0.8116,
+    "falsePositiveRate": 0.0053,
+    "byRule": {
+      "R-001": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-002": {
+        "flagged": 48,
+        "truePositives": 47
+      },
+      "R-003": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-004": {
+        "flagged": 38,
+        "truePositives": 29
+      },
+      "R-005": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-006": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-007": {
+        "flagged": 44,
+        "truePositives": 2
+      },
+      "R-009": {
+        "flagged": 19,
+        "truePositives": 19
+      },
+      "R-010": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-013": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-014": {
+        "flagged": 19,
+        "truePositives": 19
+      }
+    }
+  },
+  "ruleExecutions": {
+    "R-001": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 172
+    },
+    "R-002": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 172
+    },
+    "R-003": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 125
+    },
+    "R-004": {
+      "status": "completed",
+      "hits": 38,
+      "ms": 250
+    },
+    "R-005": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 234
+    },
+    "R-006": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 94
+    },
+    "R-007": {
+      "status": "completed",
+      "hits": 44,
+      "ms": 281
+    },
+    "R-008": {
+      "status": "completed",
+      "hits": 0,
+      "ms": 47
+    },
+    "R-009": {
+      "status": "completed",
+      "hits": 19,
+      "ms": 141
+    },
+    "R-010": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 156
+    },
+    "R-011": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 422
+    },
+    "R-013": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 188
+    },
+    "R-014": {
+      "status": "completed",
+      "hits": 19,
+      "ms": 234
+    }
+  },
+  "citation": {
+    "ruleMappingResolved": 1.0,
+    "findingsChecked": 280,
+    "ai": {
+      "evaluated": 0,
+      "verified": 0,
+      "accuracy": null,
+      "status": "disabled"
+    }
+  },
+  "latency": {
+    "requests": 75,
+    "overallP95Ms": 1834.0,
+    "transactionsP95Ms": 2201.5,
+    "findingsP95Ms": 58.7,
+    "dashboardP95Ms": 243.9
+  },
+  "report": {
+    "status": 201,
+    "seconds": 8.4,
+    "pages": 5
+  },
+  "targets": {
+    "detectionUnder60s": true,
+    "recallAtLeast0.9": true,
+    "falsePositiveRateUnder5pct": true,
+    "apiP95Under500ms": false,
+    "reportUnder15s": true,
+    "citationAccuracy": null
+  },
+  "generationSeconds": 6.84
+}

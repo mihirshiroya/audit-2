@@ -115,12 +115,20 @@ def masked_evidence(finding) -> dict:
 
 
 def build_prompt(evidence: dict, retrieved) -> str:
-    clauses = "\n".join(
-        f'<clause id="{item.clause.clause_id}" policy="{item.clause.version.policy.title}" '
-        f'version="{item.clause.version.label}">{item.clause.text}</clause>'
+    # Encode markup characters as JSON escapes so uploaded text cannot terminate a data block.
+    escapes = str.maketrans({"<": r"\u003c", ">": r"\u003e", "&": r"\u0026"})
+    clauses = [
+        {
+            "id": item.clause.clause_id,
+            "policy": item.clause.version.policy.title,
+            "version": item.clause.version.label,
+            "text": item.clause.text,
+        }
         for item in retrieved
-    )
-    return f"{INSTRUCTIONS}\nPolicy clauses:\n{clauses}\n\n<evidence>\n{json.dumps(evidence, indent=1)}\n</evidence>\n"
+    ]
+    clause_data = json.dumps(clauses, ensure_ascii=False, indent=1).translate(escapes)
+    evidence_data = json.dumps(evidence, ensure_ascii=False, indent=1).translate(escapes)
+    return f"{INSTRUCTIONS}\n<clause>\n{clause_data}\n</clause>\n\n<evidence>\n{evidence_data}\n</evidence>\n"
 
 
 # Verification. -------------------------------------------------------------------------------------------------

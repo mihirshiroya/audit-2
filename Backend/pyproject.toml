@@ -20,6 +20,7 @@ dependencies = [
     "pypdf==6.1.1",
     "python-docx==1.2.0",
     "weasyprint==66.0",
+    "openpyxl==3.1.5",
 ]
 
 [dependency-groups]
@@ -40,12 +41,15 @@ package = false
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py", "tests.py"]
 addopts = "--strict-markers"
-testpaths = ["accounts", "common", "organizations", "audits", "datasets", "ledger", "detection", "policies", "ai", "reports"]
+testpaths = [
+    "accounts", "common", "organizations", "audits", "datasets", "ledger", "detection", "policies", "ai", "reports",
+    "cases", "controls", "remediation",
+]
 
 [tool.coverage.run]
 source = [
     "accounts", "common", "config", "organizations", "audits", "datasets", "ledger", "detection", "policies", "ai",
-    "reports",
+    "reports", "cases", "controls", "remediation",
 ]
 omit = ["*/migrations/*", "*/tests/*", "config/asgi.py", "config/wsgi.py"]
 

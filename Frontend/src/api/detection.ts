@@ -145,6 +145,7 @@ export interface FindingListParams {
   engagement?: string;
   department?: string;
   rule?: string;
+  control?: string;
   severity?: string;
   status?: string;
   search?: string;

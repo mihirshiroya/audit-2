@@ -16,7 +16,7 @@ export async function uploadFixture(page: Page, name: string) {
   await page.goto('/data');
   await expect(page.getByRole('heading', { level: 1, name: 'Data sources' })).toBeVisible();
   await page.getByLabel('Dataset name').fill(name);
-  await page.getByLabel('CSV files', { exact: true }).setInputFiles(fixtureFiles());
+  await page.getByLabel('CSV or XLSX files', { exact: true }).setInputFiles(fixtureFiles());
   await expect(page.getByRole('list', { name: 'Selected files' }).getByRole('listitem')).toHaveCount(10);
   await page.getByRole('button', { name: 'Upload files' }).click();
 

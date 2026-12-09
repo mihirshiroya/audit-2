@@ -538,6 +538,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List investigation cases */
+        get: operations["cases_list"];
+        put?: never;
+        /** Open a case, optionally linked to findings and assigned to an investigator */
+        post: operations["cases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A case with findings, comments, evidence and activity */
+        get: operations["cases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a case or reassign it */
+        patch: operations["cases_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach an evidence file (PDF, image, text, CSV, XLSX or DOCX, up to 10 MB) */
+        post: operations["cases_attachments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an evidence file */
+        get: operations["cases_attachments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Comment on a case */
+        post: operations["cases_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a case through its lifecycle */
+        post: operations["cases_transition_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Statuses, priorities and assignable investigators */
+        get: operations["cases_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/controls/{control_id}/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Control test history */
+        get: operations["controls_tests_retrieve"];
+        put?: never;
+        /** Record an immutable control test */
+        post: operations["controls_tests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/controls/rcm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organization risk and control matrix */
+        get: operations["controls_rcm_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -566,8 +722,8 @@ export interface paths {
         get: operations["datasets_retrieve"];
         put?: never;
         /**
-         * Upload CSV files as a new dataset version
-         * @description Multipart fields: name, sourceSystem, optional datasetId, and files named vendors.csv, employees.csv, vendor_bank_history.csv, approval_matrix.csv, purchase_orders.csv, purchase_order_items.csv, goods_receipts.csv, invoices.csv, payments.csv, transactions.csv.
+         * Upload CSV or XLSX files as a new dataset version
+         * @description Multipart fields: name, sourceSystem, optional datasetId, and files named vendors, employees, vendor_bank_history, approval_matrix, purchase_orders, purchase_order_items, goods_receipts, invoices, payments, transactions with a .csv or .xlsx extension.
          */
         post: operations["datasets_create"];
         delete?: never;
@@ -786,6 +942,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/remediation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Corrective actions (Business Owners only see their own) */
+        get: operations["remediation_list"];
+        put?: never;
+        /** Assign a corrective action to a business owner */
+        post: operations["remediation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/{action_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A corrective action with its evidence trail */
+        get: operations["remediation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/{action_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner submits closure evidence (a note and an optional file) */
+        post: operations["remediation_evidence_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/{action_id}/evidence/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a submitted evidence file */
+        get: operations["remediation_evidence_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/{action_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the action or return it for more evidence */
+        post: operations["remediation_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/{action_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner starts work on an action */
+        post: operations["remediation_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remediation/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who can own or review corrective actions */
+        get: operations["remediation_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports": {
         parameters: {
             query?: never;
@@ -796,7 +1072,7 @@ export interface paths {
         /** Generated reports in your scope, newest first */
         get: operations["reports_list"];
         put?: never;
-        /** Generate a PDF report for an engagement's latest completed run (a new version each time) */
+        /** Generate a PDF, DOCX or XLSX for an engagement's latest completed run */
         post: operations["reports_create"];
         delete?: never;
         options?: never;
@@ -828,7 +1104,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download the report PDF (inline=1 to preview in the browser) */
+        /** Download the stored report (inline=1 to preview a PDF in the browser) */
         get: operations["reports_file_retrieve"];
         put?: never;
         post?: never;
@@ -870,6 +1146,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current rule settings for this organization */
+        get: operations["settings_rules_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/rules/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Create a new rule version for this organization */
+        patch: operations["settings_rules_partial_update"];
         trace?: never;
     };
     "/api/v1/transactions": {
@@ -923,6 +1233,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendors in the active dataset version with payment totals and open findings */
+        get: operations["vendors_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{vendor_id}/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendor history, bank-change timeline, risk indicators and findings */
+        get: operations["vendors_risk_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -934,6 +1278,21 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "submit" | "approve" | "return";
+        ActionWriteRequest: {
+            title: string;
+            /** @default  */
+            description: string;
+            ownerId: string;
+            reviewerId?: string | null;
+            /** @default medium */
+            priority: components["schemas"]["PriorityEnum"];
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            findingId?: string | null;
+            /** Format: uuid */
+            caseId?: string | null;
+        };
         ActorSnapshot: {
             id: string;
             email: string;
@@ -997,16 +1356,73 @@ export interface components {
             message: string;
             data: components["schemas"]["Capabilities"];
         };
+        CaseTransitionRequest: {
+            status: components["schemas"]["CaseTransitionStatusEnum"];
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `open` - Open
+         *     * `under_review` - Under review
+         *     * `evidence_requested` - Evidence requested
+         *     * `confirmed_exception` - Confirmed exception
+         *     * `false_positive` - False positive
+         *     * `escalated` - Escalated
+         *     * `closed` - Closed
+         * @enum {string}
+         */
+        CaseTransitionStatusEnum: "open" | "under_review" | "evidence_requested" | "confirmed_exception" | "false_positive" | "escalated" | "closed";
+        CaseWriteRequest: {
+            title: string;
+            /** @default  */
+            description: string;
+            /** @default medium */
+            priority: components["schemas"]["PriorityEnum"];
+            assigneeId?: string | null;
+            findingIds?: string[];
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
         };
+        CommentRequest: {
+            body: string;
+        };
+        ControlTestInputRequest: {
+            /** Format: uuid */
+            engagementId?: string;
+            designResult: components["schemas"]["DesignResultEnum"];
+            operatingResult: components["schemas"]["OperatingResultEnum"];
+            /** Format: date */
+            testedOn: string;
+            /** @default 0 */
+            sampleSize: number;
+            /** @default 0 */
+            exceptions: number;
+            procedure: string;
+            /** @default  */
+            conclusion: string;
+        };
+        /**
+         * @description * `close` - Close
+         *     * `return` - Return
+         * @enum {string}
+         */
+        DecisionEnum: "close" | "return";
         Department: {
             /** Format: uuid */
             readonly id: string;
             code: string;
             name: string;
         };
+        /**
+         * @description * `effective` - Adequate
+         *     * `ineffective` - Inadequate
+         *     * `not_tested` - Not tested
+         *     * `insufficient_evidence` - Insufficient evidence
+         * @enum {string}
+         */
+        DesignResultEnum: "effective" | "ineffective" | "not_tested" | "insufficient_evidence";
         EmailRequest: {
             /** Format: email */
             email: string;
@@ -1090,9 +1506,18 @@ export interface components {
          * @enum {string}
          */
         FindingReviewStatusEnum: "open" | "under_review";
+        /**
+         * @description * `pdf` - PDF
+         *     * `docx` - Word document
+         *     * `xlsx` - Excel finding register
+         * @enum {string}
+         */
+        FormatEnum: "pdf" | "docx" | "xlsx";
         GenerateReportRequest: {
             /** Format: uuid */
             engagementId: string;
+            /** @default pdf */
+            format: components["schemas"]["FormatEnum"];
         };
         GoogleCredentialRequest: {
             /** @description Google ID token. `googleToken` is also accepted. */
@@ -1103,6 +1528,14 @@ export interface components {
             email: string;
             password: string;
         };
+        /**
+         * @description * `effective` - Effective
+         *     * `ineffective` - Ineffective
+         *     * `not_tested` - Not tested
+         *     * `insufficient_evidence` - Insufficient evidence
+         * @enum {string}
+         */
+        OperatingResultEnum: "effective" | "ineffective" | "not_tested" | "insufficient_evidence";
         OrganizationDetail: {
             /** Format: uuid */
             id: string;
@@ -1143,6 +1576,12 @@ export interface components {
                 totalPages?: number;
             };
         };
+        PatchedCaseUpdateRequest: {
+            title?: string;
+            description?: string;
+            priority?: components["schemas"]["PriorityEnum"];
+            assigneeId?: string | null;
+        };
         /** @description Allowlist of writable engagement fields. Status only changes through the transition endpoint. */
         PatchedEngagementWriteRequest: {
             name?: string;
@@ -1161,6 +1600,13 @@ export interface components {
         PatchedFindingReviewRequest: {
             status?: components["schemas"]["FindingReviewStatusEnum"];
             reviewNote?: string;
+        };
+        PatchedRuleSettingsInputRequest: {
+            version?: number;
+            enabled?: boolean;
+            thresholds?: {
+                [key: string]: unknown;
+            };
         };
         PatchedUserRoleUpdateRequest: {
             role?: components["schemas"]["RoleEnum"];
@@ -1185,6 +1631,13 @@ export interface components {
             /** Format: date */
             effectiveTo?: string | null;
         };
+        /**
+         * @description * `high` - High
+         *     * `medium` - Medium
+         *     * `low` - Low
+         * @enum {string}
+         */
+        PriorityEnum: "high" | "medium" | "low";
         ProfileRequest: {
             /** Format: email */
             email: string;
@@ -1201,6 +1654,10 @@ export interface components {
         ResetPasswordRequest: {
             token: string;
             password: string;
+        };
+        ReviewRequest: {
+            decision: components["schemas"]["DecisionEnum"];
+            comment: string;
         };
         /**
          * @description * `USER` - User
@@ -2899,6 +3356,446 @@ export interface operations {
             };
         };
     };
+    cases_list: {
+        parameters: {
+            query?: {
+                /** @description 'me', 'none' or a user id */
+                assignee?: string;
+                finding?: string;
+                ordering?: "-createdAt" | "-number" | "-priority" | "-updatedAt" | "createdAt" | "number" | "priority" | "updatedAt";
+                priority?: "high" | "low" | "medium";
+                search?: string;
+                status?: "active" | "closed" | "confirmed_exception" | "escalated" | "evidence_requested" | "false_positive" | "open" | "under_review";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    cases_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CaseWriteRequest"];
+                "multipart/form-data": components["schemas"]["CaseWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    cases_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCaseUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCaseUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCaseUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cases_attachments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cases_attachments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    cases_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentRequest"];
+                "multipart/form-data": components["schemas"]["CommentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cases_transition_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseTransitionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CaseTransitionRequest"];
+                "multipart/form-data": components["schemas"]["CaseTransitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cases_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    controls_tests_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                control_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    controls_tests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                control_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlTestInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ControlTestInputRequest"];
+                "multipart/form-data": components["schemas"]["ControlTestInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    controls_rcm_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     dashboard_retrieve: {
         parameters: {
             query?: {
@@ -3047,6 +3944,7 @@ export interface operations {
     findings_list: {
         parameters: {
             query?: {
+                control?: string;
                 datasetVersion?: string;
                 department?: string;
                 engagement?: string;
@@ -3438,6 +4336,290 @@ export interface operations {
             };
         };
     };
+    remediation_list: {
+        parameters: {
+            query?: {
+                finding?: string;
+                ordering?: "-createdAt" | "-dueDate" | "-number" | "-priority" | "createdAt" | "dueDate" | "number" | "priority";
+                overdue?: boolean;
+                owner?: "me";
+                search?: string;
+                status?: "active" | "closed" | "in_progress" | "open" | "submitted";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    remediation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ActionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ActionWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    remediation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    remediation_evidence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    note: string;
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    remediation_evidence_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    remediation_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewRequest"];
+                "multipart/form-data": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    remediation_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    remediation_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     reports_list: {
         parameters: {
             query?: {
@@ -3570,6 +4752,8 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             404: {
@@ -3622,6 +4806,80 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    settings_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    settings_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRuleSettingsInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRuleSettingsInputRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRuleSettingsInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -3687,6 +4945,57 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    vendors_list: {
+        parameters: {
+            query?: {
+                datasetVersion?: string;
+                kycStatus?: "expired" | "pending" | "verified";
+                ordering?: "-name" | "-openFindings" | "-riskScore" | "-totalPaid" | "-transactions" | "name" | "openFindings" | "riskScore" | "totalPaid" | "transactions";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                pageSize?: number;
+                risk?: "flagged";
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    vendors_risk_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;

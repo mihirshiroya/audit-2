@@ -177,18 +177,69 @@ _SYNONYMS = {
     "currency": ["waers", "currency_code", "curr"],
 }
 
+_ERP_HEADERS = {
+    "sap": {
+        "transaction_id": ("belnr",),
+        "vendor_code": ("lifnr",),
+        "po_number": ("ebeln",),
+        "posting_date": ("budat",),
+        "transaction_date": ("bldat",),
+        "amount": ("wrbtr", "dmbtr"),
+        "department_code": ("kostl",),
+        "currency": ("waers",),
+        "payment_method": ("zlsch",),
+    },
+    "oracle": {
+        "transaction_id": ("je_line_id", "journal_line_id"),
+        "vendor_code": ("supplier_number",),
+        "po_number": ("segment1", "purchase_order_number"),
+        "posting_date": ("gl_date", "accounting_date"),
+        "transaction_date": ("invoice_date",),
+        "amount": ("entered_amount", "accounted_amount"),
+        "department_code": ("cost_center_segment",),
+        "currency": ("invoice_currency_code",),
+    },
+    "dynamics": {
+        "transaction_id": ("voucher",),
+        "vendor_code": ("vendor_account",),
+        "po_number": ("purchase_order_number",),
+        "posting_date": ("accounting_date", "transdate"),
+        "transaction_date": ("document_date",),
+        "amount": ("amountcur", "transaction_currency_amount"),
+        "department_code": ("financial_dimension",),
+        "currency": ("currencycode", "currency_code"),
+        "payment_method": ("paym_mode",),
+    },
+    "tally": {
+        "transaction_id": ("voucher_number",),
+        "vendor_code": ("party_ledger_code",),
+        "po_number": ("order_number",),
+        "posting_date": ("voucher_date",),
+        "transaction_date": ("document_date",),
+        "amount": ("voucher_amount",),
+        "department_code": ("cost_centre",),
+        "currency": ("currency_name",),
+        "gl_account": ("ledger_code",),
+    },
+}
+
 
 def normalize_header(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.strip().lower()).strip("_")
 
 
-def suggest_mapping(kind: str, headers: list[str]) -> dict[str, str]:
+def suggest_mapping(kind: str, headers: list[str], source_system: str = "generic") -> dict[str, str]:
     """Map canonical column -> source header using exact names, then known ERP synonyms."""
     normalized = {normalize_header(header): header for header in headers}
     mapping = {}
+    source_headers = _ERP_HEADERS.get(source_system, {})
+    used = set()
     for column in KINDS[kind]["columns"]:
-        for candidate in [column.name, *_SYNONYMS.get(column.name, [])]:
+        for candidate in [column.name, *source_headers.get(column.name, ()), *_SYNONYMS.get(column.name, [])]:
             if candidate in normalized:
+                if candidate in used:
+                    continue
                 mapping[column.name] = normalized[candidate]
+                used.add(candidate)
                 break
     return mapping

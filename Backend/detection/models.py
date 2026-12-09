@@ -21,6 +21,7 @@ class DetectionRule(models.Model):
     """One immutable version of a rule. Editing the YAML creates a new version on the next sync."""
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     code = models.CharField(max_length=16)
     version = models.PositiveIntegerField()
     name = models.CharField(max_length=200)

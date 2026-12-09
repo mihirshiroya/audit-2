@@ -12,7 +12,8 @@ from organizations.scope import InOrganization
 from policies.retrieval import clauses_for_finding
 from policies.views import clause_payload
 
-from .models import AIStatus, LLMLog, PolicyAssessment
+from .evaluation import corpus_digest, evaluate_retrieval
+from .models import AIStatus, LLMLog, PolicyAssessment, PolicyEvaluation
 from .provider import ai_enabled
 from .services import draft_assessment
 
@@ -71,6 +72,23 @@ class AIStatusView(AIAccess, APIView):
     @extend_schema(summary="Whether Gemini drafts are configured", responses=OpenApiTypes.OBJECT)
     def get(self, request):
         return success("AI status", configured_status())
+
+
+@extend_schema(tags=["ai"])
+class AIEvaluation(AIAccess, APIView):
+    @extend_schema(summary="Policy retrieval metrics on the fictional gold set", responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        latest = PolicyEvaluation.objects.filter(
+            organization=request.organization, corpus_sha256=corpus_digest()
+        ).first()
+        return success(
+            "Policy evaluation",
+            {
+                "retrieval": evaluate_retrieval(),
+                "provider": configured_status(),
+                "live": {**latest.metrics, "createdAt": latest.created_at.isoformat()} if latest else None,
+            },
+        )
 
 
 @extend_schema(tags=["ai"])

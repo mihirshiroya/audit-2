@@ -1,12 +1,14 @@
 import api from './config';
 
 type Envelope<T> = { success: boolean; message: string; data: T };
+export const REPORT_FORMATS = { pdf: 'PDF', docx: 'Word (DOCX)', xlsx: 'Excel finding register (XLSX)' } as const;
+export type ReportFormat = keyof typeof REPORT_FORMATS;
 
 export interface GeneratedReport {
   id: string;
   title: string;
   version: number;
-  format: 'pdf';
+  format: ReportFormat;
   engagement: { id: string; name: string };
   run: { id: string; number: number };
   sizeBytes: number;
@@ -40,8 +42,8 @@ export const reportsApi = {
     (await api.get<Envelope<ReportList>>('/v1/reports', { params: { engagement: engagement || undefined }, signal }))
       .data.data,
 
-  generate: async (engagementId: string) =>
-    (await api.post<Envelope<GeneratedReport>>('/v1/reports', { engagementId }, GENERATE_REQUEST)).data.data,
+  generate: async (engagementId: string, format: ReportFormat = 'pdf') =>
+    (await api.post<Envelope<GeneratedReport>>('/v1/reports', { engagementId, format }, GENERATE_REQUEST)).data.data,
 
   file: async (id: string, signal?: AbortSignal) =>
     (await api.get<Blob>(`/v1/reports/${encodeURIComponent(id)}/file`, {

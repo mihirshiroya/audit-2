@@ -17,6 +17,7 @@ from detection.models import AuditRun
 
 from .builder import build_context
 from .models import GeneratedReport
+from .office import render_docx, render_xlsx
 
 
 class ReportError(Exception):
@@ -44,7 +45,7 @@ def render_pdf(html: str) -> tuple[bytes, int]:
     return document.write_pdf(), len(document.pages)
 
 
-def generate_report(*, engagement: AuditEngagement, actor) -> GeneratedReport:
+def generate_report(*, engagement: AuditEngagement, actor, format=GeneratedReport.Format.PDF) -> GeneratedReport:
     run = latest_completed_run(engagement)
     if run is None:
         raise ReportError("Run detection on this engagement before generating a report.")
@@ -59,19 +60,24 @@ def generate_report(*, engagement: AuditEngagement, actor) -> GeneratedReport:
         )
         version = (GeneratedReport.objects.filter(engagement=engagement).aggregate(m=Max("version"))["m"] or 0) + 1
         context = build_context(engagement, run)
-        title = f"{engagement.name} — audit report"
-        with timezone.override(LOCAL_TZ):
-            html = render_to_string(
-                "reports/audit_report.html",
-                {
-                    **context,
-                    "title": title,
-                    "version": version,
-                    "generated_at": timezone.now(),
-                    "prepared_by": f"{actor.first_name} {actor.last_name}".strip() or actor.email,
-                },
-            )
-        pdf, pages = render_pdf(html)
+        title = f"{engagement.name} — {'finding register' if format == GeneratedReport.Format.XLSX else 'audit report'}"
+        context.update(
+            title=title,
+            version=version,
+            generated_at=timezone.now(),
+            prepared_by=f"{actor.first_name} {actor.last_name}".strip() or actor.email,
+        )
+        pages = 0
+        if format == GeneratedReport.Format.DOCX:
+            content = render_docx(context)
+        elif format == GeneratedReport.Format.XLSX:
+            content = render_xlsx(context)
+        elif format == GeneratedReport.Format.PDF:
+            with timezone.override(LOCAL_TZ):
+                html = render_to_string("reports/audit_report.html", context)
+            content, pages = render_pdf(html)
+        else:
+            raise ReportError("Unsupported report format.")
 
         report = GeneratedReport(
             organization=engagement.organization,
@@ -79,9 +85,10 @@ def generate_report(*, engagement: AuditEngagement, actor) -> GeneratedReport:
             run=run,
             version=version,
             title=title[:300],
+            format=format,
             stored_path="",
-            sha256=hashlib.sha256(pdf).hexdigest(),
-            size_bytes=len(pdf),
+            sha256=hashlib.sha256(content).hexdigest(),
+            size_bytes=len(content),
             page_count=pages,
             generation_ms=0,
             summary={
@@ -96,10 +103,10 @@ def generate_report(*, engagement: AuditEngagement, actor) -> GeneratedReport:
             },
             created_by=actor,
         )
-        relative = Path(str(engagement.organization_id)) / "reports" / f"{report.pk}.pdf"
+        relative = Path(str(engagement.organization_id)) / "reports" / f"{report.pk}.{format}"
         target = Path(settings.PRIVATE_UPLOAD_ROOT) / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(pdf)
+        target.write_bytes(content)
         report.stored_path = str(relative)
         report.generation_ms = round((time.monotonic() - started) * 1000)
         report.save()
@@ -112,7 +119,7 @@ def generate_report(*, engagement: AuditEngagement, actor) -> GeneratedReport:
             entity_id=report.pk,
             entity_label=f"{title} v{version}",
             before={},
-            after={"version": version, "sha256": report.sha256, "pages": pages},
+            after={"version": version, "format": format, "sha256": report.sha256, "pages": pages},
             metadata={"engagementId": str(engagement.pk), "runId": str(run.pk), **report.summary},
         )
     return report

@@ -11,6 +11,7 @@ from django.core.management.base import BaseCommand, CommandError
 from accounts.models import User
 from audits.models import AuditEngagement
 from audits.services import create_engagement
+from controls.services import seed_controls
 from datasets.models import Dataset, DatasetVersion
 from datasets.services import create_upload, validate_version
 from detection.models import AuditRun, Finding
@@ -34,6 +35,7 @@ class Command(BaseCommand):
         call_command("seed_policies", stdout=self.stdout)
 
         organization = Organization.objects.get(slug=ORGANIZATION)
+        seed_controls(organization)
         auditor = User.objects.get(email__iexact="auditor@audit-copilot.test")
 
         version = self._dataset(organization, auditor)

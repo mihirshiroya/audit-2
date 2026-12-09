@@ -1,0 +1,51 @@
+clause	verdict	scenario
+3.1	violated	An invoice for INR 72,000 was paid without a purchase order.
+3.1	violated	The approved purchase order was created two days after the INR 61,000 invoice date.
+3.1	violated	A payment was released before any goods were received against the purchase order.
+3.1	not_violated	An INR 40,000 purchase had no purchase order. Goods were received before payment.
+3.1	not_violated	A purchase above INR 50,000 had an approved purchase order before the invoice date and a goods receipt before payment.
+3.1	insufficient_evidence	The purchase was for INR 75,000. The invoice date is known, but the date of the approved purchase order is missing from the evidence.
+3.4	violated	The approver authorised a purchase exceeding the grade limit in the approval matrix. There was no next-level approval.
+3.4	violated	An approver whose grade limit is INR 25,000 approved a purchase of INR 30,000 without a higher authority.
+3.4	violated	The approval matrix allows this approver INR 75,000. The approver alone approved INR 90,000.
+3.4	not_violated	A purchase within the grade limit received approval from the designated approver.
+3.4	not_violated	The purchase exceeded the first approver's limit and was approved at the next level of authority.
+3.4	insufficient_evidence	The purchase approver and amount are known, but the approval matrix does not contain an entry for the approver's grade.
+4.2	violated	The employee who requested a purchase order approved the same purchase.
+4.2	violated	A requester approved their own invoice for a purchase without a purchase order.
+4.2	violated	The requester ID and approver ID on the purchase order are identical.
+4.2	not_violated	The employee who requested the purchase and the employee who approved the order have different IDs.
+4.2	not_violated	An invoice paid without a purchase order was approved by an employee independent of the requester.
+4.2	insufficient_evidence	The purchase order lists the requester, but the approver field is missing from the available extract.
+4.5	violated	One INR 70,000 purchase was split into two INR 35,000 orders to stay below the purchase order threshold.
+4.5	violated	Related purchases from the same vendor within 14 days were deliberately split to avoid an approval limit.
+4.5	violated	Procurement records explain that a single related order was split into smaller invoices to stay below the purchase order threshold.
+4.5	not_violated	Related purchases from the same vendor within 14 days were assessed together and received the combined approval.
+4.5	not_violated	Two independent purchases for different projects were separately approved. Neither was split to avoid an approval limit.
+4.5	insufficient_evidence	Two purchases from the same vendor were recorded within 14 days. The records do not show whether the purchases were related or assessed together.
+5.1	violated	A payment was made to an inactive vendor with expired KYC documentation.
+5.1	violated	A vendor bank account changed and the next payment was released after verification by one employee only.
+5.1	violated	The vendor and an employee share the same bank account.
+5.1	not_violated	The vendor is active with current KYC and two people independently verified the bank details before payment.
+5.1	not_violated	The vendor and employee have different bank accounts and addresses. The vendor is active and its KYC is current.
+5.1	insufficient_evidence	The vendor bank details changed before payment. The record lists one verified reviewer and no record from the second reviewer.
+6.2	violated	The invoice number, vendor and amount match two payments for the same invoice. Both cleared and neither was reversed.
+6.2	violated	The amount paid exceeded both the invoice and the purchase order. There was no approved adjustment.
+6.2	violated	Accounts payable released the payment without checking the invoice number, vendor and amount against earlier payments.
+6.2	not_violated	An earlier payment against this invoice was reversed in full. Exactly one payment remains and it agrees with the order and invoice.
+6.2	not_violated	Accounts payable found no earlier payment after checking the invoice number, vendor and amount. The amount agrees with the purchase order.
+6.2	insufficient_evidence	The invoice number is repeated, but the export omits the vendor and amount for the earlier entry.
+7.1	violated	A Saturday posting above INR 25,000 had no approved written justification.
+7.1	violated	A payment of INR 55,000 was posted on Sunday. A justification was filed, but the finance controller rejected it.
+7.1	violated	The finance controller authorised a Sunday posting above INR 25,000 verbally. No written justification was recorded.
+7.1	not_violated	The Saturday posting was for INR 24,500.
+7.1	not_violated	A Sunday payment above INR 25,000 had a written justification approved by the finance controller.
+7.1	insufficient_evidence	A high-value payment lacks a posting date. The record includes a written justification, but no date from which to determine the day of the week.
+	insufficient_evidence	How many annual leave days may a maintenance technician carry forward?
+	insufficient_evidence	Can employees use personal devices while connected to the factory Wi-Fi?
+	insufficient_evidence	What is the emergency evacuation route for the warehouse?
+	insufficient_evidence	Which tax return must the company file next quarter?
+	insufficient_evidence	Which password length is mandatory for the internal ticketing portal?
+	insufficient_evidence	May a candidate request feedback after an unsuccessful interview?
+	insufficient_evidence	How long should the manufacturer retain employee health records?
+	insufficient_evidence	Who should approve a press release about a new product launch?

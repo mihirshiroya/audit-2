@@ -24,15 +24,15 @@ class RemediationError(Exception):
 
 
 def owners(organization):
-    return User.objects.filter(
-        membership__organization=organization, is_active=True, role__in=OWNER_ROLES
-    ).order_by("first_name", "last_name")
+    return User.objects.filter(membership__organization=organization, is_active=True, role__in=OWNER_ROLES).order_by(
+        "first_name", "last_name"
+    )
 
 
 def reviewers(organization):
-    return User.objects.filter(
-        membership__organization=organization, is_active=True, role__in=REVIEWER_ROLES
-    ).order_by("first_name", "last_name")
+    return User.objects.filter(membership__organization=organization, is_active=True, role__in=REVIEWER_ROLES).order_by(
+        "first_name", "last_name"
+    )
 
 
 def visible_actions(organization, user):
@@ -81,9 +81,11 @@ def create_action(*, organization, actor, data: dict) -> CorrectiveAction:
     type(organization).objects.select_for_update().get(pk=organization.pk)
     number = (CorrectiveAction.objects.filter(organization=organization).aggregate(top=Max("number"))["top"] or 0) + 1
     action = CorrectiveAction.objects.create(
-        organization=organization, number=number, created_by=actor, reviewer=data.get("reviewer") or actor, **{
-            key: data[key] for key in ("title", "description", "finding", "case", "owner", "priority", "due_date")
-        }
+        organization=organization,
+        number=number,
+        created_by=actor,
+        reviewer=data.get("reviewer") or actor,
+        **{key: data[key] for key in ("title", "description", "finding", "case", "owner", "priority", "due_date")},
     )
     _event(
         action,
@@ -151,6 +153,8 @@ def review_action(*, action, actor, decision: str, comment: str) -> CorrectiveAc
         raise RemediationError("Only an auditor or risk manager can review remediation.", status=403)
     if action.owner_id == actor.pk:
         raise RemediationError("Owners cannot review their own evidence.", status=403)
+    if action.reviewer_id != actor.pk:
+        raise RemediationError("Only the assigned reviewer can review this action.", status=403)
     if action.status != S.SUBMITTED:
         raise RemediationError("There is no submitted evidence to review.")
     if not comment:
@@ -167,7 +171,11 @@ def review_action(*, action, actor, decision: str, comment: str) -> CorrectiveAc
     action.save()
     _step(action, actor, kind, comment)
     _event(
-        action, actor, f"remediation.{'closed' if decision == 'close' else 'returned'}",
-        {"status": S.SUBMITTED}, {"status": action.status}, comment=comment,
+        action,
+        actor,
+        f"remediation.{'closed' if decision == 'close' else 'returned'}",
+        {"status": S.SUBMITTED},
+        {"status": action.status},
+        comment=comment,
     )
     return action

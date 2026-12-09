@@ -155,16 +155,19 @@ def transition_case(*, case: Case, actor, status: str, note: str) -> Case:
 
 @transaction.atomic
 def add_comment(*, case: Case, actor, body: str) -> CaseComment:
+    case = Case.objects.select_for_update().get(pk=case.pk)
     if case.status == S.CLOSED:
         raise CaseError("Closed cases cannot take new comments.")
     comment = CaseComment.objects.create(case=case, author=actor, author_name=display_name(actor), body=body)
     _activity(case, actor, CaseActivity.Kind.COMMENT, body[:140], commentId=str(comment.pk))
+    _event(case, actor, "case.commented", {}, {"commentId": str(comment.pk)})
     case.save(update_fields=["updated_at"])
     return comment
 
 
 @transaction.atomic
 def add_attachment(*, case: Case, actor, upload) -> CaseAttachment:
+    case = Case.objects.select_for_update().get(pk=case.pk)
     if case.status == S.CLOSED:
         raise CaseError("Closed cases cannot take new evidence.")
     stored = store_attachment(upload, organization_id=case.organization_id, area="cases")

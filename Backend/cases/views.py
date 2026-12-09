@@ -191,7 +191,9 @@ class CaseListCreate(CaseAccess, generics.ListAPIView):
             queryset = queryset.filter(query)
         ordering = params.get("ordering", "")
         key = ordering.removeprefix("-")
-        order = f"{'-' if ordering.startswith('-') else ''}{CASE_ORDERING[key]}" if key in CASE_ORDERING else "-updated_at"
+        order = (
+            f"{'-' if ordering.startswith('-') else ''}{CASE_ORDERING[key]}" if key in CASE_ORDERING else "-updated_at"
+        )
         return queryset.order_by(order, "-number")
 
     def list(self, request, *args, **kwargs):
@@ -200,6 +202,7 @@ class CaseListCreate(CaseAccess, generics.ListAPIView):
 
     @extend_schema(
         summary="List investigation cases",
+        operation_id="cases_list",
         parameters=[
             OpenApiParameter("status", OpenApiTypes.STR, enum=["active", *Case.Status.values]),
             OpenApiParameter("assignee", OpenApiTypes.STR, description="'me', 'none' or a user id"),
@@ -343,7 +346,9 @@ class CaseAttachments(CaseObjectMixin, APIView):
 
     @extend_schema(
         summary="Attach an evidence file (PDF, image, text, CSV, XLSX or DOCX, up to 10 MB)",
-        request={"multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}},
+        request={
+            "multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}
+        },
         responses={201: OpenApiTypes.OBJECT, 400: ApiError, 404: ApiError, 409: ApiError},
     )
     def post(self, request, case_id):
@@ -364,7 +369,9 @@ class CaseAttachments(CaseObjectMixin, APIView):
 
 @extend_schema(tags=["cases"])
 class CaseAttachmentFile(CaseObjectMixin, APIView):
-    @extend_schema(summary="Download an evidence file", responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+    @extend_schema(
+        summary="Download an evidence file", responses={(200, "application/octet-stream"): OpenApiTypes.BINARY}
+    )
     def get(self, request, case_id, attachment_id):
         attachment = CaseAttachment.objects.filter(
             case__organization=request.organization, case_id=case_id, pk=attachment_id
