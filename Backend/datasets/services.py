@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Max
 from django.utils import timezone
 from lxml.etree import XMLSyntaxError
@@ -393,6 +393,7 @@ def validate_version(*, version: DatasetVersion, actor, mapping=None) -> dict:
         version.status = DatasetVersion.Status.VALIDATED if ok else DatasetVersion.Status.REJECTED
         if ok:
             _load(version, organization, accepted, departments)
+            _refresh_planner_statistics()
             version.status = DatasetVersion.Status.LOADED
             version.loaded_at = timezone.now()
         version.save(update_fields=["profile", "validated_at", "status", "loaded_at"])
@@ -410,6 +411,24 @@ def validate_version(*, version: DatasetVersion, actor, mapping=None) -> dict:
 
 
 # Load. -------------------------------------------------------------------------------------------------------
+def _refresh_planner_statistics():
+    """Bulk loads outpace autovacuum; without fresh statistics the planner picks slow plans for the explorer."""
+    tables = ", ".join(
+        connection.ops.quote_name(model._meta.db_table)
+        for model in (
+            ledger.Vendor,
+            ledger.Employee,
+            ledger.PurchaseOrder,
+            ledger.GoodsReceipt,
+            ledger.Invoice,
+            ledger.Payment,
+            ledger.Transaction,
+        )
+    )
+    with connection.cursor() as cursor:
+        cursor.execute(f"ANALYZE {tables}")  # noqa: S608 - table names come from model metadata
+
+
 def _load(version, organization, accepted, departments):
     base = {"organization": organization, "dataset_version": version}
     batch = 2000

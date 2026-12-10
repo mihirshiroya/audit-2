@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "rows": 10000,
   "seed": 7,
   "acceptedTransactions": 10000,
-  "ingestionSeconds": 22.88,
-  "detectionSeconds": 8.12,
+  "ingestionSeconds": 5.41,
+  "detectionSeconds": 4.45,
   "runStatus": "completed",
   "findings": 280,
   "evaluation": {
@@ -67,67 +67,67 @@
     "R-001": {
       "status": "completed",
       "hits": 20,
-      "ms": 172
+      "ms": 352
     },
     "R-002": {
       "status": "completed",
       "hits": 20,
-      "ms": 172
+      "ms": 85
     },
     "R-003": {
       "status": "completed",
       "hits": 20,
-      "ms": 125
+      "ms": 84
     },
     "R-004": {
       "status": "completed",
       "hits": 38,
-      "ms": 250
+      "ms": 112
     },
     "R-005": {
       "status": "completed",
       "hits": 20,
-      "ms": 234
+      "ms": 68
     },
     "R-006": {
       "status": "completed",
       "hits": 20,
-      "ms": 94
+      "ms": 54
     },
     "R-007": {
       "status": "completed",
       "hits": 44,
-      "ms": 281
+      "ms": 148
     },
     "R-008": {
       "status": "completed",
       "hits": 0,
-      "ms": 47
+      "ms": 36
     },
     "R-009": {
       "status": "completed",
       "hits": 19,
-      "ms": 141
+      "ms": 74
     },
     "R-010": {
       "status": "completed",
       "hits": 20,
-      "ms": 156
+      "ms": 65
     },
     "R-011": {
       "status": "completed",
       "hits": 20,
-      "ms": 422
+      "ms": 152
     },
     "R-013": {
       "status": "completed",
       "hits": 20,
-      "ms": 188
+      "ms": 78
     },
     "R-014": {
       "status": "completed",
       "hits": 19,
-      "ms": 234
+      "ms": 117
     }
   },
   "citation": {
@@ -142,23 +142,23 @@
   },
   "latency": {
     "requests": 75,
-    "overallP95Ms": 1834.0,
-    "transactionsP95Ms": 2201.5,
-    "findingsP95Ms": 58.7,
-    "dashboardP95Ms": 243.9
+    "overallP95Ms": 36.5,
+    "transactionsP95Ms": 28.0,
+    "findingsP95Ms": 17.6,
+    "dashboardP95Ms": 38.7
   },
   "report": {
     "status": 201,
-    "seconds": 8.4,
-    "pages": 5
+    "seconds": 0.74,
+    "pages": 4
   },
   "targets": {
     "detectionUnder60s": true,
     "recallAtLeast0.9": true,
     "falsePositiveRateUnder5pct": true,
-    "apiP95Under500ms": false,
+    "apiP95Under500ms": true,
     "reportUnder15s": true,
     "citationAccuracy": null
   },
-  "generationSeconds": 6.84
+  "generationSeconds": 2.11
 }

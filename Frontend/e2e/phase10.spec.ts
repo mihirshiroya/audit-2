@@ -21,7 +21,9 @@ test('auditor reviews a vendor, records a control test and opens an investigatio
   await page.goto('/investigations');
   await page.getByRole('link', { name: 'Open case' }).click();
   const title = `Evidence check ${Date.now()}`;
-  await page.getByLabel('Case title').fill(title);
+  // Exact match: the list page's "Case title or reference" filter would otherwise match before navigation finishes.
+  await expect(page.getByRole('heading', { level: 1, name: 'Open case' })).toBeVisible();
+  await page.getByLabel('Case title', { exact: true }).fill(title);
   await page.getByRole('button', { name: 'Open case' }).click();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   await page.getByLabel('Next status').selectOption('under_review');
