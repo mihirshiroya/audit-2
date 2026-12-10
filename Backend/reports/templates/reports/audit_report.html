@@ -135,6 +135,34 @@
 <p class="small muted">Policy versions cited: {% for title, label in policy_versions %}{{ title }} v{{ label }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
 {% endif %}
 
+{% if model_card %}
+<h3>Model risk card ({{ model_card.version }})</h3>
+<p>
+  Findings come only from the rules above. An ML risk score orders them for review: it blends an XGBoost probability
+  (weight {{ model_card.weights.xgb }}), an Isolation Forest anomaly score (weight {{ model_card.weights.isolation }})
+  and the rule score (weight {{ model_card.weights.rule }}). It can raise a finding's priority but never lowers it below
+  the rule score. This run scored {{ model_card.scored }} transactions: {{ model_card.bands.high|default:0 }} high,
+  {{ model_card.bands.medium|default:0 }} medium and {{ model_card.bands.low|default:0 }} low.
+</p>
+<table>
+  <thead><tr><th>On the held-out test split</th><th class="num">Avg. precision</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">False positives</th></tr></thead>
+  <tbody>
+    <tr><td>Rules only</td><td class="num">{{ model_card.rules.averagePrecision }}</td><td class="num">{{ model_card.rules.precision }}</td><td class="num">{{ model_card.rules.recall }}</td><td class="num">{{ model_card.rules.confusion.fp }}</td></tr>
+    <tr><td>XGBoost only</td><td class="num">{{ model_card.xgboost.averagePrecision }}</td><td class="num">{{ model_card.xgboost.precision }}</td><td class="num">{{ model_card.xgboost.recall }}</td><td class="num">{{ model_card.xgboost.confusion.fp }}</td></tr>
+    <tr><td>Blended (score {{ model_card.threshold|floatformat:0 }}+)</td><td class="num">{{ model_card.blended.averagePrecision }}</td><td class="num">{{ model_card.blended.precision }}</td><td class="num">{{ model_card.blended.recall }}</td><td class="num">{{ model_card.blended.confusion.fp }}</td></tr>
+  </tbody>
+</table>
+<p class="small">
+  Trained {{ model_card.trained_on }} on {{ model_card.rows }} synthetic rows (seed {{ model_card.seed }}),
+  split {{ model_card.split_method }}. Strongest features: {{ model_card.top_features|join:", " }}.
+  {% if model_card.drift %}Drift against training data: {% for item in model_card.drift %}{{ item.label }} (PSI {{ item.psi }}, {{ item.level }}){% if not forloop.last %}; {% endif %}{% endfor %}.{% else %}No feature drifted beyond PSI 0.1 from the training data.{% endif %}
+  {% if model_card.disparities %}Departments flagged at more than twice the overall rate: {% for item in model_card.disparities %}{{ item.group }} ({{ item.rate|floatformat:3 }}){% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No department was flagged at more than twice the overall rate.{% endif %}
+</p>
+<ul class="small">
+  {% for item in model_card.limitations %}<li>{{ item }}</li>{% endfor %}
+</ul>
+{% endif %}
+
 <h2>4. Approved findings</h2>
 {% for item in reviewed %}
 <article class="finding">

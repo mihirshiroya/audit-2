@@ -10,6 +10,8 @@ from django.utils import timezone
 from audits.events import record_event
 from audits.models import AuditEngagement
 from datasets.models import DatasetVersion
+from ml.scoring import add_rule_hits
+from ml.services import score_run
 
 from .engine import RULES, Context, Hit, risk_score
 from .models import AuditRun, Finding, FindingEvidence, RuleExecution
@@ -140,6 +142,7 @@ def execute_run(run: AuditRun) -> AuditRun:
         return _finish(run, AuditRun.Status.FAILED, error=f"Could not load the dataset: {error.__class__.__name__}")
 
     totals = {"hits": 0, "newFindings": 0, "failedRules": 0}
+    rule_scores, review = {}, set()
     ordered = sorted(rules.values(), key=lambda rule: rule.code)
     for index, rule in enumerate(ordered, start=1):
         started = time.monotonic()
@@ -161,6 +164,7 @@ def execute_run(run: AuditRun) -> AuditRun:
                     )
                 totals["hits"] += len(hits)
                 totals["newFindings"] += new
+                add_rule_hits(rule_scores, review, rule, hits)
             except Exception as error:
                 logger.exception("Rule %s failed in run %s", rule.code, run.pk)
                 totals["failedRules"] += 1
@@ -177,6 +181,18 @@ def execute_run(run: AuditRun) -> AuditRun:
     totals["findings"] = Finding.objects.filter(last_run=run).count()
     totals["transactions"] = len(context.transactions)
     status = AuditRun.Status.FAILED if totals["failedRules"] == len(ordered) else AuditRun.Status.COMPLETED
+    if status == AuditRun.Status.COMPLETED:
+        try:
+            ml = score_run(run, context, rule_scores, review)
+        except Exception as error:
+            # ML only ranks work; if it breaks, the run still completes on rules alone.
+            logger.exception("ML scoring failed for run %s", run.pk)
+            ml = {"status": "failed", "error": error.__class__.__name__}
+        if ml is not None:
+            totals["ml"] = ml
+            if "modelVersion" in ml:
+                run.model_version = f"{MODEL_VERSION}+{ml['modelVersion']}"
+                run.save(update_fields=["model_version"])
     return _finish(run, status, summary=totals)
 
 

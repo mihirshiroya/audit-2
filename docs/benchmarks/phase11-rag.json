@@ -1,0 +1,543 @@
+{
+  "key": "vector_rerank",
+  "method": "Vector top 8 reranked to top 5",
+  "confusion": {
+    "truePositive": 42,
+    "falsePositive": 0,
+    "trueNegative": 8,
+    "falseNegative": 0
+  },
+  "hitAt1": 0.9761904761904762,
+  "hitAt3": 1.0,
+  "hitAt5": 1.0,
+  "mrr": 0.9880952380952381,
+  "topCitationAccuracy": 0.9761904761904762,
+  "retrievalRefusalRate": 1.0,
+  "corpus": "Fictional Procure-to-Pay Policy v1.0",
+  "embeddingModel": "BAAI/bge-small-en-v1.5",
+  "rerankerModel": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "comparison": [
+    {
+      "key": "keyword",
+      "method": "Keyword retrieval",
+      "confusion": {
+        "truePositive": 42,
+        "falsePositive": 0,
+        "trueNegative": 8,
+        "falseNegative": 0
+      },
+      "hitAt1": 0.9047619047619048,
+      "hitAt3": 1.0,
+      "hitAt5": 1.0,
+      "mrr": 0.9523809523809523,
+      "topCitationAccuracy": 0.9047619047619048,
+      "retrievalRefusalRate": 1.0
+    },
+    {
+      "key": "vector",
+      "method": "Vector retrieval (top 5 of 8)",
+      "confusion": {
+        "truePositive": 42,
+        "falsePositive": 2,
+        "trueNegative": 6,
+        "falseNegative": 0
+      },
+      "hitAt1": 0.9761904761904762,
+      "hitAt3": 1.0,
+      "hitAt5": 1.0,
+      "mrr": 0.9880952380952381,
+      "topCitationAccuracy": 0.9318181818181818,
+      "retrievalRefusalRate": 0.75
+    },
+    {
+      "key": "vector_rerank",
+      "method": "Vector top 8 reranked to top 5",
+      "confusion": {
+        "truePositive": 42,
+        "falsePositive": 0,
+        "trueNegative": 8,
+        "falseNegative": 0
+      },
+      "hitAt1": 0.9761904761904762,
+      "hitAt3": 1.0,
+      "hitAt5": 1.0,
+      "mrr": 0.9880952380952381,
+      "topCitationAccuracy": 0.9761904761904762,
+      "retrievalRefusalRate": 1.0
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "An invoice for INR 72,000 was paid without a purchase order.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.1",
+        "4.2",
+        "6.2"
+      ],
+      "score": 4.1104
+    },
+    {
+      "scenario": "The approved purchase order was created two days after the INR 61,000 invoice date.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.1"
+      ],
+      "score": 3.6392
+    },
+    {
+      "scenario": "A payment was released before any goods were received against the purchase order.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.1",
+        "6.2"
+      ],
+      "score": 5.7581
+    },
+    {
+      "scenario": "An INR 40,000 purchase had no purchase order. Goods were received before payment.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "3.1",
+        "4.2"
+      ],
+      "score": 5.753
+    },
+    {
+      "scenario": "A purchase above INR 50,000 had an approved purchase order before the invoice date and a goods receipt before payment.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "3.1",
+        "4.2",
+        "7.1",
+        "6.2",
+        "4.5"
+      ],
+      "score": 9.4335
+    },
+    {
+      "scenario": "The purchase was for INR 75,000. The invoice date is known, but the date of the approved purchase order is missing from the evidence.",
+      "expectedClause": "3.1",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "3.1"
+      ],
+      "score": 3.3764
+    },
+    {
+      "scenario": "The approver authorised a purchase exceeding the grade limit in the approval matrix. There was no next-level approval.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.4",
+        "4.2"
+      ],
+      "score": 6.7867
+    },
+    {
+      "scenario": "An approver whose grade limit is INR 25,000 approved a purchase of INR 30,000 without a higher authority.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.4",
+        "3.1",
+        "7.1"
+      ],
+      "score": 2.6792
+    },
+    {
+      "scenario": "The approval matrix allows this approver INR 75,000. The approver alone approved INR 90,000.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.4",
+        "3.1"
+      ],
+      "score": -0.1419
+    },
+    {
+      "scenario": "A purchase within the grade limit received approval from the designated approver.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "3.4",
+        "4.2",
+        "3.1",
+        "4.5"
+      ],
+      "score": 6.1154
+    },
+    {
+      "scenario": "The purchase exceeded the first approver's limit and was approved at the next level of authority.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "3.4"
+      ],
+      "score": 5.4146
+    },
+    {
+      "scenario": "The purchase approver and amount are known, but the approval matrix does not contain an entry for the approver's grade.",
+      "expectedClause": "3.4",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "3.4",
+        "4.2"
+      ],
+      "score": 4.7309
+    },
+    {
+      "scenario": "The employee who requested a purchase order approved the same purchase.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.2",
+        "3.1",
+        "4.5",
+        "3.4"
+      ],
+      "score": 9.5736
+    },
+    {
+      "scenario": "A requester approved their own invoice for a purchase without a purchase order.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.2",
+        "3.1",
+        "4.5",
+        "6.2"
+      ],
+      "score": 8.4859
+    },
+    {
+      "scenario": "The requester ID and approver ID on the purchase order are identical.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.2",
+        "3.1"
+      ],
+      "score": 6.5268
+    },
+    {
+      "scenario": "The employee who requested the purchase and the employee who approved the order have different IDs.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "4.2",
+        "3.1"
+      ],
+      "score": 6.2128
+    },
+    {
+      "scenario": "An invoice paid without a purchase order was approved by an employee independent of the requester.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "4.2",
+        "3.1",
+        "6.2"
+      ],
+      "score": 8.8001
+    },
+    {
+      "scenario": "The purchase order lists the requester, but the approver field is missing from the available extract.",
+      "expectedClause": "4.2",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "4.2",
+        "3.1"
+      ],
+      "score": 3.5473
+    },
+    {
+      "scenario": "One INR 70,000 purchase was split into two INR 35,000 orders to stay below the purchase order threshold.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.5",
+        "3.1"
+      ],
+      "score": 2.8498
+    },
+    {
+      "scenario": "Related purchases from the same vendor within 14 days were deliberately split to avoid an approval limit.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.5"
+      ],
+      "score": 7.9797
+    },
+    {
+      "scenario": "Procurement records explain that a single related order was split into smaller invoices to stay below the purchase order threshold.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "4.5",
+        "3.1"
+      ],
+      "score": 5.4432
+    },
+    {
+      "scenario": "Related purchases from the same vendor within 14 days were assessed together and received the combined approval.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "4.5"
+      ],
+      "score": 8.1549
+    },
+    {
+      "scenario": "Two independent purchases for different projects were separately approved. Neither was split to avoid an approval limit.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "4.5",
+        "4.2",
+        "3.4"
+      ],
+      "score": 2.5972
+    },
+    {
+      "scenario": "Two purchases from the same vendor were recorded within 14 days. The records do not show whether the purchases were related or assessed together.",
+      "expectedClause": "4.5",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "4.5"
+      ],
+      "score": 7.5401
+    },
+    {
+      "scenario": "A payment was made to an inactive vendor with expired KYC documentation.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "5.1"
+      ],
+      "score": 5.1942
+    },
+    {
+      "scenario": "A vendor bank account changed and the next payment was released after verification by one employee only.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "5.1",
+        "6.2"
+      ],
+      "score": 7.0236
+    },
+    {
+      "scenario": "The vendor and an employee share the same bank account.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "5.1"
+      ],
+      "score": 4.3735
+    },
+    {
+      "scenario": "The vendor is active with current KYC and two people independently verified the bank details before payment.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "5.1"
+      ],
+      "score": 8.762
+    },
+    {
+      "scenario": "The vendor and employee have different bank accounts and addresses. The vendor is active and its KYC is current.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "5.1"
+      ],
+      "score": 6.1317
+    },
+    {
+      "scenario": "The vendor bank details changed before payment. The record lists one verified reviewer and no record from the second reviewer.",
+      "expectedClause": "5.1",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "5.1"
+      ],
+      "score": 4.5871
+    },
+    {
+      "scenario": "The invoice number, vendor and amount match two payments for the same invoice. Both cleared and neither was reversed.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "6.2"
+      ],
+      "score": 2.631
+    },
+    {
+      "scenario": "The amount paid exceeded both the invoice and the purchase order. There was no approved adjustment.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "3.1",
+        "6.2",
+        "4.2",
+        "4.5"
+      ],
+      "score": 3.8956
+    },
+    {
+      "scenario": "Accounts payable released the payment without checking the invoice number, vendor and amount against earlier payments.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "6.2",
+        "5.1"
+      ],
+      "score": 8.3555
+    },
+    {
+      "scenario": "An earlier payment against this invoice was reversed in full. Exactly one payment remains and it agrees with the order and invoice.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "6.2",
+        "3.1"
+      ],
+      "score": 2.5001
+    },
+    {
+      "scenario": "Accounts payable found no earlier payment after checking the invoice number, vendor and amount. The amount agrees with the purchase order.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "6.2",
+        "3.1"
+      ],
+      "score": 6.9948
+    },
+    {
+      "scenario": "The invoice number is repeated, but the export omits the vendor and amount for the earlier entry.",
+      "expectedClause": "6.2",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "6.2"
+      ],
+      "score": 1.2422
+    },
+    {
+      "scenario": "A Saturday posting above INR 25,000 had no approved written justification.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 6.8327
+    },
+    {
+      "scenario": "A payment of INR 55,000 was posted on Sunday. A justification was filed, but the finance controller rejected it.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 5.2626
+    },
+    {
+      "scenario": "The finance controller authorised a Sunday posting above INR 25,000 verbally. No written justification was recorded.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "violated",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 6.8681
+    },
+    {
+      "scenario": "The Saturday posting was for INR 24,500.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 5.1207
+    },
+    {
+      "scenario": "A Sunday payment above INR 25,000 had a written justification approved by the finance controller.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "not_violated",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 8.2134
+    },
+    {
+      "scenario": "A high-value payment lacks a posting date. The record includes a written justification, but no date from which to determine the day of the week.",
+      "expectedClause": "7.1",
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [
+        "7.1"
+      ],
+      "score": 1.7464
+    },
+    {
+      "scenario": "How many annual leave days may a maintenance technician carry forward?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.0109
+    },
+    {
+      "scenario": "Can employees use personal devices while connected to the factory Wi-Fi?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.2528
+    },
+    {
+      "scenario": "What is the emergency evacuation route for the warehouse?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.3659
+    },
+    {
+      "scenario": "Which tax return must the company file next quarter?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.079
+    },
+    {
+      "scenario": "Which password length is mandatory for the internal ticketing portal?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.3832
+    },
+    {
+      "scenario": "May a candidate request feedback after an unsuccessful interview?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -11.0824
+    },
+    {
+      "scenario": "How long should the manufacturer retain employee health records?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -9.9071
+    },
+    {
+      "scenario": "Who should approve a press release about a new product launch?",
+      "expectedClause": null,
+      "expectedVerdict": "insufficient_evidence",
+      "retrieved": [],
+      "score": -5.1025
+    }
+  ]
+}

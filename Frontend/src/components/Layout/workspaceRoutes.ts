@@ -1,6 +1,6 @@
 import {
   Activity, ArrowLeftRight, Bot, BriefcaseBusiness, Building2, ChartNoAxesCombined, ClipboardList,
-  Database, FileText, Flag, LayoutDashboard, ListChecks, Search, Settings, ShieldCheck, Users,
+  Database, FileText, Flag, LayoutDashboard, ListChecks, MessagesSquare, Search, Settings, ShieldCheck, Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { Capability } from '../../hooks/useCapabilities';
@@ -40,6 +40,7 @@ export const workspaceGroups: WorkspaceGroup[] = [
     items: [
       { path: '/policies', label: 'Policies', icon: FileText, anyOf: ['run_audit'], description: 'Policy versions and clauses will appear here.' },
       { path: '/reports', label: 'Reports', icon: ChartNoAxesCombined, anyOf: ['view_reports'], description: 'Published audit reports in your scope will appear here.' },
+      { path: '/assistant', label: 'Assistant', icon: MessagesSquare, anyOf: ['investigate'], description: 'Ask grounded questions about audit data and policies.' },
       { path: '/ai', label: 'AI', icon: Bot, anyOf: ['investigate'], description: 'Policy retrieval metrics and labeled evaluation cases.' },
     ],
   },
@@ -84,6 +85,10 @@ export const getBreadcrumbs = (pathname: string) => {
 
   const finding = /^\/findings\/([^/]+)$/.exec(pathname);
   if (finding) return [{ path: '/findings', label: 'Findings' }, { path: pathname, label: 'Finding' }];
+
+  if (/^\/assistant\/runs\/[^/]+$/.test(pathname)) {
+    return [{ path: '/assistant', label: 'Assistant' }, { path: pathname, label: 'Trace' }];
+  }
 
   const detail = /^\/(vendors|investigations|controls|remediation)\/([^/]+)$/.exec(pathname);
   if (detail) {

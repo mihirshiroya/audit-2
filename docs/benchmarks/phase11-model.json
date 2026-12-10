@@ -1,0 +1,201 @@
+{
+  "version": "ml-v1",
+  "weights": {
+    "xgb": 0.2,
+    "isolation": 0.3,
+    "rule": 0.5
+  },
+  "threshold": 33.0,
+  "metrics": {
+    "split": "test",
+    "threshold": 33.0,
+    "models": {
+      "logistic": {
+        "averagePrecision": 0.5016,
+        "rocAuc": 0.8691,
+        "precision": 0.1571,
+        "recall": 0.7321,
+        "f1": 0.2587,
+        "confusion": {
+          "tp": 41,
+          "fp": 220,
+          "fn": 15,
+          "tn": 1680
+        }
+      },
+      "isolationForest": {
+        "averagePrecision": 0.0964,
+        "rocAuc": 0.6963,
+        "precision": 0.0614,
+        "recall": 0.4821,
+        "f1": 0.1089,
+        "confusion": {
+          "tp": 27,
+          "fp": 413,
+          "fn": 29,
+          "tn": 1487
+        }
+      },
+      "xgboost": {
+        "averagePrecision": 0.6266,
+        "rocAuc": 0.8978,
+        "precision": 0.6038,
+        "recall": 0.5714,
+        "f1": 0.5872,
+        "confusion": {
+          "tp": 32,
+          "fp": 21,
+          "fn": 24,
+          "tn": 1879
+        }
+      },
+      "rules": {
+        "averagePrecision": 0.8549,
+        "rocAuc": 0.9959,
+        "precision": 0.6437,
+        "recall": 1.0,
+        "f1": 0.7832,
+        "confusion": {
+          "tp": 56,
+          "fp": 31,
+          "fn": 0,
+          "tn": 1869
+        }
+      },
+      "blended": {
+        "averagePrecision": 0.8898,
+        "rocAuc": 0.997,
+        "precision": 0.7179,
+        "recall": 1.0,
+        "f1": 0.8358,
+        "confusion": {
+          "tp": 56,
+          "fp": 22,
+          "fn": 0,
+          "tn": 1878
+        }
+      }
+    },
+    "featureImportance": [
+      {
+        "feature": "log_amount",
+        "meanAbsShap": 1.3886
+      },
+      {
+        "feature": "po_missing",
+        "meanAbsShap": 1.2306
+      },
+      {
+        "feature": "amount_to_limit",
+        "meanAbsShap": 0.8312
+      },
+      {
+        "feature": "vendor_age_days",
+        "meanAbsShap": 0.6556
+      },
+      {
+        "feature": "vendor_prior_payments",
+        "meanAbsShap": 0.4861
+      },
+      {
+        "feature": "gl_zscore",
+        "meanAbsShap": 0.4847
+      },
+      {
+        "feature": "benford_deviation",
+        "meanAbsShap": 0.3415
+      },
+      {
+        "feature": "self_approval",
+        "meanAbsShap": 0.2824
+      },
+      {
+        "feature": "receipt_missing",
+        "meanAbsShap": 0.265
+      },
+      {
+        "feature": "weekend",
+        "meanAbsShap": 0.2647
+      },
+      {
+        "feature": "bank_change_recency",
+        "meanAbsShap": 0.2513
+      },
+      {
+        "feature": "address_match",
+        "meanAbsShap": 0.21
+      },
+      {
+        "feature": "duplicate_count",
+        "meanAbsShap": 0.1218
+      },
+      {
+        "feature": "month_end",
+        "meanAbsShap": 0.0137
+      },
+      {
+        "feature": "invoice_po_gap",
+        "meanAbsShap": 0.0
+      }
+    ]
+  },
+  "training": {
+    "trainedOn": "2026-12-10",
+    "generator": {
+      "rows": 10000,
+      "seed": 11,
+      "source": "data/generator/generate.py (synthetic)"
+    },
+    "transactions": 10000,
+    "splitMethod": "chronological 60/20/20 by posting order, grouped by invoice or purchase order",
+    "splits": {
+      "train": {
+        "transactions": 6082,
+        "anomalies": 132,
+        "from": "2025-04-24",
+        "to": "2026-03-06"
+      },
+      "validation": {
+        "transactions": 1962,
+        "anomalies": 42,
+        "from": "2026-01-05",
+        "to": "2026-05-18"
+      },
+      "test": {
+        "transactions": 1956,
+        "anomalies": 56,
+        "from": "2026-03-18",
+        "to": "2026-07-20"
+      }
+    },
+    "costs": {
+      "review": 1,
+      "missedAnomaly": 20
+    },
+    "hyperparameters": {
+      "xgboost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.1,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9,
+        "scale_pos_weight": 45.076
+      },
+      "isolationForest": {
+        "n_estimators": 200
+      },
+      "logistic": "balanced"
+    },
+    "libraries": {
+      "scikit-learn": "1.7.2",
+      "xgboost": "3.4.1"
+    },
+    "limitations": [
+      "Trained only on synthetic procure-to-pay data from the bundled generator; real ledgers will differ.",
+      "Labels mark the anomaly patterns the generator plants, so novel fraud schemes are not represented.",
+      "Scores prioritise review. They are not probabilities of fraud and never replace an auditor's judgement.",
+      "Findings still come only from rules; ML cannot hide a finding and mandatory-review rules keep their score."
+    ],
+    "seconds": 13.01
+  }
+}

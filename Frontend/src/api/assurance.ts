@@ -2,6 +2,45 @@ import type { DetectionRule, Severity } from './detection';
 import api from './config';
 
 type Envelope<T> = { success: boolean; message: string; data: T };
+
+export type BlendWeights = { xgb: number; isolation: number; rule: number };
+export type ModelMetrics = {
+  averagePrecision: number | null; rocAuc: number | null; precision: number; recall: number; f1: number;
+  confusion: { tp: number; fp: number; fn: number; tn: number };
+};
+export type RiskModelCard = {
+  id: string;
+  version: string;
+  createdAt: string;
+  weights: BlendWeights;
+  threshold: number;
+  metrics: {
+    threshold: number;
+    models: Record<'logistic' | 'isolationForest' | 'xgboost' | 'rules' | 'blended', ModelMetrics>;
+    prCurve: { recall: number; precision: number }[];
+    featureImportance: { feature: string; meanAbsShap: number }[];
+  };
+  training: {
+    trainedOn: string;
+    generator: { rows: number; seed: number; source: string };
+    splitMethod: string;
+    splits: Record<'train' | 'validation' | 'test', { transactions: number; anomalies: number; from: string; to: string }>;
+    limitations: string[];
+  };
+};
+export type ModelSettings = {
+  enabled: boolean;
+  useTunedWeights: boolean;
+  weights: BlendWeights | null;
+  effectiveWeights: BlendWeights;
+  bands: { high: number; medium: number };
+  version: number;
+  updatedAt: string | null;
+  model: RiskModelCard | null;
+};
+export type ModelSettingsInput = {
+  enabled: boolean; useTunedWeights: boolean; weights: BlendWeights | null; bands: { high: number; medium: number };
+};
 export type AssurancePage<T> = { data: T[]; pagination: { total: number } };
 export type AssuranceParams = Record<string, string | number | undefined>;
 export type Person = { id: string; name: string; email: string; role: string };
@@ -161,4 +200,6 @@ export const assuranceApi = {
   recordTest: (id: string, data: object) => write<ControlTest>('post', `controls/${id}/tests`, data),
   rules: (signal?: AbortSignal) => get<DetectionRule[]>('settings/rules', signal),
   updateRule: (code: string, data: object) => write<DetectionRule>('patch', `settings/rules/${code}`, data),
+  modelSettings: (signal?: AbortSignal) => get<ModelSettings>('settings/model', signal),
+  updateModelSettings: (data: Partial<ModelSettingsInput>) => write<ModelSettings>('patch', 'settings/model', data),
 };

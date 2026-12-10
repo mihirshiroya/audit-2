@@ -41,6 +41,13 @@ def test_database_is_utf8_and_round_trips_multilingual_text():
     assert Organization.objects.filter(name__icontains="गणेश").exists()
 
 
+@pytest.mark.django_db
+def test_health_reports_utf8_database():
+    response = APIClient().get("/health")
+    assert response.status_code == 200
+    assert response.json()["databaseEncoding"] == "UTF8"
+
+
 @override_settings(GEMINI_API_KEY="")
 def test_gemini_smoke_reports_ai_disabled_without_key():
     out = StringIO()

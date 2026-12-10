@@ -16,11 +16,17 @@ class Command(BaseCommand):
         parser.add_argument("--live", action="store_true")
         parser.add_argument("--organization")
         parser.add_argument("--limit", type=int, default=12)
+        parser.add_argument("--out", help="Also write the retrieval comparison to this JSON file.")
 
     def handle(self, *args, **options):
         if not options["live"]:
             result = evaluate_retrieval()
-            self.stdout.write(json.dumps({key: value for key, value in result.items() if key != "cases"}, indent=2))
+            summary = {key: value for key, value in result.items() if key not in {"cases", "precisionRecall"}}
+            if options["out"]:
+                with open(options["out"], "w", encoding="utf-8") as file:
+                    json.dump({**summary, "cases": result["cases"]}, file, indent=2, ensure_ascii=False)
+                    file.write("\n")
+            self.stdout.write(json.dumps(summary, indent=2))
             return
         if not 1 <= options["limit"] <= settings.GEMINI_MAX_REQUESTS_PER_RUN:
             raise CommandError("Use at least one case and stay within GEMINI_MAX_REQUESTS_PER_RUN.")

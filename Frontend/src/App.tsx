@@ -36,6 +36,8 @@ import FindingsList from './pages/findings/FindingsList';
 import Policies from './pages/policies/Policies';
 import Reports from './pages/reports/Reports';
 import AIEvaluation from './pages/assurance/AIEvaluation';
+import AgentTrace from './pages/assistant/AgentTrace';
+import Assistant from './pages/assistant/Assistant';
 import { ControlDetail, Controls } from './pages/assurance/Controls';
 import { InvestigationDetail, Investigations, NewCase } from './pages/assurance/Investigations';
 import { ActionDetail, NewAction, Remediation } from './pages/assurance/Remediation';
@@ -49,6 +51,7 @@ const queryClient = new QueryClient({
 const dedicatedPages = new Set([
   '/dashboard', '/admin', '/engagements', '/audit-logs', '/data', '/transactions', '/findings', '/policies', '/reports',
   '/vendors', '/investigations', '/controls', '/remediation', '/settings', '/ai',
+  '/assistant',
 ]);
 const sections = workspaceRoutes.filter(route => !dedicatedPages.has(route.path));
 
@@ -89,6 +92,8 @@ function AppRoutes() {
             <Route path="/investigations/new" element={<NewCase />} />
             <Route path="/investigations/:id" element={<InvestigationDetail />} />
             <Route path="/ai" element={<AIEvaluation />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/assistant/runs/:id" element={<AgentTrace />} />
           </Route>
           <Route element={<ProtectedRoute anyOf={['run_audit']}><Outlet /></ProtectedRoute>}>
             <Route path="/controls" element={<Controls />} />

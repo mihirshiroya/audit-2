@@ -113,6 +113,24 @@ export interface FindingEvidence {
   data: Record<string, unknown>;
 }
 
+export interface MlContribution {
+  feature: string;
+  label: string;
+  value: number;
+  contribution: number;
+}
+
+export interface MlScore {
+  modelVersion: string;
+  riskScore: number;
+  band: 'high' | 'medium' | 'low';
+  xgbProbability: number;
+  isolationScore: number;
+  ruleScore: number;
+  threshold: number;
+  explanation: { baseline: number; outputScale: string; top: MlContribution[] };
+}
+
 export interface FindingDetail extends Omit<FindingRow, 'rule'> {
   summary: string;
   rule: DetectionRule;
@@ -125,6 +143,7 @@ export interface FindingDetail extends Omit<FindingRow, 'rule'> {
   firstRun: { id: string; number: number };
   lastRun: { id: string; number: number };
   primaryTransactionId: string | null;
+  mlScore: MlScore | null;
   evidence: FindingEvidence[];
   decisions: FindingDecision[];
   availableActions: ReviewAction[];

@@ -9,6 +9,7 @@ import { useCapabilities } from '../../hooks/useCapabilities';
 import { USER_ROLE_LABELS } from '../../types';
 import { cn } from '@/lib/utils';
 import { Brand } from './Brand';
+import { NotificationsMenu } from './NotificationsMenu';
 import { canOpenSection, getBreadcrumbs, workspaceGroups } from './workspaceRoutes';
 
 const menuItem = 'flex min-h-10 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm outline-none data-highlighted:bg-muted';
@@ -153,7 +154,10 @@ export function WorkspaceLayout() {
               </ol>
             </nav>
           </div>
-          <div className="hidden md:block"><AccountMenu /></div>
+          <div className="flex items-center gap-1">
+            <NotificationsMenu />
+            <div className="hidden md:block"><AccountMenu /></div>
+          </div>
         </header>
         <main id="workspace-main" tabIndex={-1} className="mx-auto w-full max-w-350 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           <Outlet />

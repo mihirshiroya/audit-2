@@ -4,19 +4,19 @@ const scenarios: { role: DemoRole; links: string[]; deniedPath: string }[] = [
   {
     role: 'Admin',
     links: ['Overview', 'Engagements', 'Data', 'Transactions', 'Findings', 'Investigations', 'Controls',
-      'Vendors', 'Policies', 'Reports', 'AI', 'Audit logs', 'Settings', 'Admin'],
+      'Vendors', 'Policies', 'Reports', 'Assistant', 'AI', 'Audit logs', 'Settings', 'Admin'],
     deniedPath: '/remediation',
   },
   {
     role: 'Auditor',
     links: ['Overview', 'Engagements', 'Data', 'Transactions', 'Findings', 'Investigations', 'Controls',
-      'Vendors', 'Remediation', 'Policies', 'Reports', 'AI'],
+      'Vendors', 'Remediation', 'Policies', 'Reports', 'Assistant', 'AI'],
     deniedPath: '/admin',
   },
   {
     role: 'Risk Manager',
     links: ['Overview', 'Engagements', 'Transactions', 'Findings', 'Investigations', 'Controls',
-      'Vendors', 'Remediation', 'Policies', 'Reports', 'AI'],
+      'Vendors', 'Remediation', 'Policies', 'Reports', 'Assistant', 'AI'],
     deniedPath: '/data',
   },
   {

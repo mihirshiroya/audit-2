@@ -19,10 +19,17 @@ def index(request):
 def health(request):
     try:
         with connection.cursor() as cursor:
-            cursor.execute("SELECT 1")
+            cursor.execute("SHOW server_encoding")
+            encoding = cursor.fetchone()[0]
     except DatabaseError:
         return JsonResponse({"success": False, "message": "Database unavailable"}, status=503)
-    return JsonResponse({"success": True, "message": "Server is running", "timestamp": timezone.now()})
+    if encoding.upper() not in {"UTF8", "UTF-8"}:
+        return JsonResponse(
+            {"success": False, "message": f"Database uses {encoding} encoding; UTF8 is required"}, status=503
+        )
+    return JsonResponse(
+        {"success": True, "message": "Server is running", "databaseEncoding": encoding, "timestamp": timezone.now()}
+    )
 
 
 urlpatterns = [

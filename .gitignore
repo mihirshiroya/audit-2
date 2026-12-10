@@ -1,2 +1,7 @@
 __pycache__/
 *.py[cod]
+
+# Local PostgreSQL data directories (create them UTF8; see README)
+.phase2-postgres/
+*.pgdata/
+Backend/.env

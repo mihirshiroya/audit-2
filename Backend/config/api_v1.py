@@ -2,6 +2,7 @@ from django.urls import path
 
 from accounts.v1_views import my_capabilities
 from ai.views import AIEvaluation, AIStatusView, FindingAssessments
+from assistant import views as assistant
 from audits.views import AuditLogList, EngagementDetail, EngagementListCreate, EngagementTransition
 from cases import views as cases
 from controls import views as controls
@@ -19,10 +20,12 @@ from detection.views import (
 )
 from ledger.vendor_views import VendorList, VendorRisk
 from ledger.views import TransactionDetail, TransactionFilters, TransactionList
+from ml.views import ModelSettings
+from monitoring import views as monitoring
 from organizations.views import current_organization
 from policies.views import PolicyClauses, PolicyListCreate
 from remediation import views as remediation
-from reports.views import ReportDetail, ReportFile, ReportListCreate
+from reports.views import ReportDetail, ReportFile, ReportJobDetail, ReportListCreate
 
 # Audit apps register their routes here as they are added (PRD §12).
 urlpatterns = [
@@ -36,6 +39,7 @@ urlpatterns = [
     path("rules", RuleList.as_view(), name="v1-rules"),
     path("settings/rules", RuleSettings.as_view(), name="v1-rule-settings"),
     path("settings/rules/<str:code>", RuleSettingsDetail.as_view(), name="v1-rule-settings-detail"),
+    path("settings/model", ModelSettings.as_view(), name="v1-model-settings"),
     path("findings", FindingList.as_view(), name="v1-findings"),
     path("findings/filters", FindingFilters.as_view(), name="v1-finding-filters"),
     path("findings/<uuid:finding_id>", FindingDetail.as_view(), name="v1-finding-detail"),
@@ -45,6 +49,7 @@ urlpatterns = [
     path("policies", PolicyListCreate.as_view(), name="v1-policies"),
     path("policies/<uuid:policy_id>/clauses", PolicyClauses.as_view(), name="v1-policy-clauses"),
     path("reports", ReportListCreate.as_view(), name="v1-reports"),
+    path("reports/jobs/<uuid:job_id>", ReportJobDetail.as_view(), name="v1-report-job"),
     path("reports/<uuid:report_id>", ReportDetail.as_view(), name="v1-report-detail"),
     path("reports/<uuid:report_id>/file", ReportFile.as_view(), name="v1-report-file"),
     path("ai/status", AIStatusView.as_view(), name="v1-ai-status"),
@@ -77,6 +82,15 @@ urlpatterns = [
     path("remediation/<uuid:action_id>/evidence", remediation.ActionEvidence.as_view(), name="v1-remediation-evidence"),
     path("remediation/<uuid:action_id>/evidence/<uuid:evidence_id>", remediation.ActionEvidenceFile.as_view()),
     path("remediation/<uuid:action_id>/review", remediation.ActionReview.as_view(), name="v1-remediation-review"),
+    path("notifications", monitoring.NotificationList.as_view(), name="v1-notifications"),
+    path("notifications/read-all", monitoring.NotificationReadAll.as_view(), name="v1-notifications-read-all"),
+    path(
+        "notifications/<uuid:notification_id>/read", monitoring.NotificationRead.as_view(), name="v1-notification-read"
+    ),
+    path("monitoring/checks", monitoring.MonitoringChecks.as_view(), name="v1-monitoring-checks"),
+    path("ai/chat", assistant.AssistantChat.as_view(), name="v1-ai-chat"),
+    path("ai/runs", assistant.AgentRunList.as_view(), name="v1-ai-runs"),
+    path("ai/runs/<uuid:run_id>/trace", assistant.AgentRunTrace.as_view(), name="v1-ai-run-trace"),
     path("controls/rcm", controls.ControlMatrix.as_view(), name="v1-control-matrix"),
     path("controls/<uuid:control_id>/tests", controls.ControlTests.as_view(), name="v1-control-tests"),
 ]

@@ -41,6 +41,29 @@ def render_docx(context: dict) -> bytes:
             f"{item.get_status_display()} ({item.hits} hits)",
             style="List Bullet",
         )
+    card = context.get("model_card")
+    if card:
+        document.add_heading(f"Model risk card ({card['version']})", 2)
+        weights = card["weights"]
+        document.add_paragraph(
+            "Findings come only from the rules. An ML risk score orders them for review, blending XGBoost "
+            f"({weights.get('xgb')}), Isolation Forest ({weights.get('isolation')}) and the rule score "
+            f"({weights.get('rule')}), and never lowers a finding below its rule score."
+        )
+        for name, key in (("Rules only", "rules"), ("XGBoost only", "xgboost"), ("Blended", "blended")):
+            result = card[key]
+            document.add_paragraph(
+                f"{name}: average precision {result['averagePrecision']}, precision {result['precision']}, "
+                f"recall {result['recall']}, {result['confusion']['fp']} false positives on the test split",
+                style="List Bullet",
+            )
+        drift = "; ".join(f"{item['label']} (PSI {item['psi']})" for item in card["drift"]) or "none above PSI 0.1"
+        document.add_paragraph(
+            f"Trained {card['trained_on']} on {card['rows']} synthetic rows, split {card['split_method']}. "
+            f"Drift in this run: {drift}."
+        )
+        for item in card["limitations"]:
+            document.add_paragraph(item, style="List Bullet")
     document.add_heading("Reviewed findings", 1)
     if not context["reviewed"] and not context["false_positives"]:
         document.add_paragraph("No reviewed findings with an approval snapshot.")

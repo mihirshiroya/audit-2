@@ -13,6 +13,8 @@ from django.db.models import Count, Q, Sum
 from detection.models import AuditRun, Finding, FindingDecision, FindingEvidence, Severity
 from detection.review import DECIDED
 from ledger.models import Transaction
+from ml.features import FEATURES
+from ml.models import RiskModel
 
 ZERO = Decimal("0")
 Status = Finding.Status
@@ -95,6 +97,41 @@ def _finding_section(finding, submitted, approved):
     }
 
 
+def model_card(run: AuditRun) -> dict | None:
+    """The model risk card for a run scored by ML: what it was trained on, how it tested, and this run's drift."""
+    ml = (run.summary or {}).get("ml") or {}
+    label = ml.get("modelVersion", "")
+    if not label.startswith("ml-v"):
+        return None
+    model = RiskModel.objects.filter(version=int(label.removeprefix("ml-v"))).first()
+    if model is None:
+        return None
+    labels = dict(FEATURES)
+    tested = model.metrics["models"]
+    training = model.training
+    return {
+        "version": model.label,
+        "trained_on": training.get("trainedOn"),
+        "rows": training.get("generator", {}).get("rows"),
+        "seed": training.get("generator", {}).get("seed"),
+        "split_method": training.get("splitMethod"),
+        "splits": training.get("splits", {}),
+        "weights": ml.get("weights", model.weights),
+        "threshold": model.threshold,
+        "blended": tested["blended"],
+        "rules": tested["rules"],
+        "xgboost": tested["xgboost"],
+        "top_features": [
+            labels.get(item["feature"], item["feature"]) for item in model.metrics["featureImportance"][:5]
+        ],
+        "scored": ml.get("scored", 0),
+        "bands": ml.get("bands", {}),
+        "drift": ml.get("drift", []),
+        "disparities": (ml.get("fairness") or {}).get("disparities", []),
+        "limitations": training.get("limitations", []),
+    }
+
+
 def build_context(engagement, run: AuditRun) -> dict:
     organization = engagement.organization
     version = run.dataset_version
@@ -148,4 +185,5 @@ def build_context(engagement, run: AuditRun) -> dict:
         "executions": executions,
         "policy_versions": policy_versions,
         "ai_model": settings.GEMINI_MODEL,
+        "model_card": model_card(run),
     }

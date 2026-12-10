@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from ml.services import score_for_finding
+
 from .models import AuditRun, DetectionRule, Finding
 from .review import available_actions, decision_payload
 
@@ -110,6 +112,7 @@ def finding_detail(finding: Finding, user=None) -> dict:
             "firstRun": {"id": str(finding.first_run_id), "number": finding.first_run.number},
             "lastRun": {"id": str(finding.last_run_id), "number": finding.last_run.number},
             "primaryTransactionId": str(finding.primary_transaction_id) if finding.primary_transaction_id else None,
+            "mlScore": score_for_finding(finding),
             "evidence": [
                 {
                     "id": str(item.pk),

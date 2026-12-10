@@ -11,8 +11,9 @@ from audits.models import AuditEngagement
 from common.schema import ApiError
 from organizations.scope import InOrganization
 
-from .models import GeneratedReport
-from .services import ReportError, generate_report, report_path
+from .models import GeneratedReport, ReportJob
+from .services import ReportError, generate_report, latest_completed_run, report_path
+from .tasks import queue_report
 
 
 class GenerateReportSerializer(serializers.Serializer):
@@ -48,6 +49,19 @@ def report_payload(report: GeneratedReport) -> dict:
         "summary": report.summary,
         "createdBy": _person(report.created_by),
         "createdAt": report.created_at.isoformat(),
+    }
+
+
+def job_payload(job: ReportJob) -> dict:
+    return {
+        "jobId": str(job.pk),
+        "status": job.status,
+        "format": job.format,
+        "engagementId": str(job.engagement_id),
+        "reportId": str(job.report_id) if job.report_id else None,
+        "error": job.error or None,
+        "createdAt": job.created_at.isoformat(),
+        "finishedAt": job.finished_at.isoformat() if job.finished_at else None,
     }
 
 
@@ -90,9 +104,15 @@ class ReportListCreate(ReportAccess, APIView):
         )
 
     @extend_schema(
-        summary="Generate a PDF, DOCX or XLSX for an engagement's latest completed run",
+        summary=(
+            "Generate a PDF, DOCX or XLSX for an engagement's latest completed run "
+            "(201 when built inline, 202 when queued on Celery; poll /reports/jobs/{jobId})"
+        ),
         request=GenerateReportSerializer,
-        responses={201: OpenApiTypes.OBJECT, 400: ApiError, 403: ApiError, 404: ApiError, 409: ApiError},
+        responses={
+            201: OpenApiTypes.OBJECT, 202: OpenApiTypes.OBJECT, 400: ApiError, 403: ApiError, 404: ApiError,
+            409: ApiError,
+        },
     )
     def post(self, request):
         if not has_capability(request.user, Capability.RUN_AUDIT):
@@ -104,12 +124,27 @@ class ReportListCreate(ReportAccess, APIView):
         ).first()
         if engagement is None:
             return failure("Engagement not found.", status=404)
+        if latest_completed_run(engagement) is None:
+            return failure("Run detection on this engagement before generating a report.", status=409)
+        job = queue_report(engagement=engagement, actor=request.user, format=body.validated_data["format"])
+        if job is not None:
+            return success("Report queued", job_payload(job), status=202)
         try:
             report = generate_report(engagement=engagement, actor=request.user, format=body.validated_data["format"])
         except ReportError as error:
             return failure(str(error), status=409)
         report = visible_reports(request).get(pk=report.pk)
         return success("Report generated", report_payload(report), status=201)
+
+
+@extend_schema(tags=["reports"])
+class ReportJobDetail(ReportAccess, APIView):
+    @extend_schema(summary="Status of a queued report (poll until completed or failed)", responses=OpenApiTypes.OBJECT)
+    def get(self, request, job_id):
+        job = ReportJob.objects.filter(organization=request.organization, pk=job_id, requested_by=request.user).first()
+        if job is None:
+            return failure("Report job not found.", status=404)
+        return success("Report job", job_payload(job))
 
 
 @extend_schema(tags=["reports"])

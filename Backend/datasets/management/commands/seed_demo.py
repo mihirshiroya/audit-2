@@ -16,6 +16,8 @@ from datasets.models import Dataset, DatasetVersion
 from datasets.services import create_upload, validate_version
 from detection.models import AuditRun, Finding
 from detection.services import create_run, execute_run
+from ml.models import RiskModel
+from ml.training import train
 from organizations.models import Department, Organization
 
 FIXTURE = Path(settings.BASE_DIR).parent / "data" / "fixtures" / "p2p-500"
@@ -38,6 +40,9 @@ class Command(BaseCommand):
         seed_controls(organization)
         auditor = User.objects.get(email__iexact="auditor@audit-copilot.test")
 
+        if not RiskModel.objects.exists():
+            model = train()
+            self.stdout.write(f"Trained {model.label} for ML risk scoring.")
         version = self._dataset(organization, auditor)
         engagement = AuditEngagement.objects.filter(organization=organization, name=ENGAGEMENT_NAME).first()
         if engagement is None:

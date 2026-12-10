@@ -433,6 +433,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Policy retrieval metrics on the fictional gold set */
+        get: operations["ai_evaluation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/status": {
         parameters: {
             query?: never;
@@ -1148,6 +1165,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ML risk scoring settings and the active model card */
+        get: operations["settings_model_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Turn ML scoring on or off, or change its blend and bands */
+        patch: operations["settings_model_partial_update"];
+        trace?: never;
+    };
     "/api/v1/settings/rules": {
         parameters: {
             query?: never;
@@ -1332,6 +1367,10 @@ export interface components {
             readonly metadata: unknown;
             /** Format: date-time */
             createdAt: string;
+        };
+        BandsInputRequest: {
+            high: number;
+            medium: number;
         };
         Capabilities: {
             role: components["schemas"]["RoleEnum"];
@@ -1601,6 +1640,12 @@ export interface components {
             status?: components["schemas"]["FindingReviewStatusEnum"];
             reviewNote?: string;
         };
+        PatchedModelSettingsInputRequest: {
+            enabled?: boolean;
+            useTunedWeights?: boolean;
+            weights?: components["schemas"]["WeightsInputRequest"] | null;
+            bands?: components["schemas"]["BandsInputRequest"];
+        };
         PatchedRuleSettingsInputRequest: {
             version?: number;
             enabled?: boolean;
@@ -1680,6 +1725,14 @@ export interface components {
             status: components["schemas"]["EngagementStatusEnum"];
             /** @default  */
             comment: string;
+        };
+        WeightsInputRequest: {
+            /** Format: double */
+            xgb: number;
+            /** Format: double */
+            isolation: number;
+            /** Format: double */
+            rule: number;
         };
     };
     responses: never;
@@ -3041,6 +3094,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ai_evaluation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -4806,6 +4880,62 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    settings_model_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    settings_model_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedModelSettingsInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedModelSettingsInputRequest"];
+                "multipart/form-data": components["schemas"]["PatchedModelSettingsInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

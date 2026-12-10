@@ -32,6 +32,49 @@ services:
       db:
         condition: service_healthy
 
+  # Background profile: `docker compose --profile worker up --build`. Set REDIS_URL=redis://redis:6379/0 in
+  # Backend/.env so the backend queues runs and reports instead of running them inline.
+  redis:
+    image: redis:7-alpine
+    profiles: ["worker"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  worker:
+    build: ./Backend
+    profiles: ["worker"]
+    env_file:
+      - path: ./Backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://audit:local-audit-copilot@db:5432/audit_copilot
+      REDIS_URL: redis://redis:6379/0
+    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--concurrency=2"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: ./Backend
+    profiles: ["worker"]
+    env_file:
+      - path: ./Backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://audit:local-audit-copilot@db:5432/audit_copilot
+      REDIS_URL: redis://redis:6379/0
+    command: ["celery", "-A", "config", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
   frontend:
     image: node:22-bookworm-slim
     working_dir: /app

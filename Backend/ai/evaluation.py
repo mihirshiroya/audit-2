@@ -5,10 +5,12 @@ from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
 
+from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
+from policies.embeddings import clause_passage, cosine, get_embedder, get_reranker
 from policies.parsing import parse_document
-from policies.retrieval import MIN_KEYWORD_SCORE, keyword_search
+from policies.retrieval import MIN_KEYWORD_SCORE, VECTOR_CANDIDATES, keyword_search
 
 from .models import Verdict
 from .provider import ProviderError
@@ -61,48 +63,131 @@ def confusion(predictions, threshold):
     return result
 
 
-@cache
-def evaluate_retrieval() -> dict:
-    clauses = gold_clauses()
+METHOD_LABELS = {
+    "keyword": "Keyword retrieval",
+    "vector": "Vector retrieval (top 5 of 8)",
+    "vector_rerank": "Vector top 8 reranked to top 5",
+}
+
+
+def _keyword_ranker(clauses):
+    def rank(query):
+        hits = keyword_search(clauses, query, limit=5)
+        return [(hit.clause.clause_id, hit.score) for hit in hits], (hits[0].score if hits else 0.0)
+
+    return rank, MIN_KEYWORD_SCORE
+
+
+def _vector_rankers(clauses, embedder, reranker):
+    """In-memory equivalents of `semantic_search` (no database), so the gold set runs anywhere."""
+    vectors = embedder.embed_passages([clause_passage(clause) for clause in clauses])
+    passages = {clause.clause_id: clause_passage(clause) for clause in clauses}
+
+    def candidates(query):
+        query_vector = embedder.embed_query(query)
+        scored = sorted(
+            ((cosine(query_vector, vector), clause.clause_id) for clause, vector in zip(clauses, vectors, strict=True)),
+            reverse=True,
+        )
+        return [(code, round(score, 4)) for score, code in scored[:VECTOR_CANDIDATES]]
+
+    def vector(query):
+        top = candidates(query)
+        kept = [item for item in top if item[1] >= embedder.min_similarity][:5]
+        return kept, (top[0][1] if top else 0.0)
+
+    rankers = {"vector": (vector, embedder.min_similarity)}
+    if reranker is not None:
+
+        def reranked(query):
+            top = candidates(query)
+            scores = reranker.score(query, [passages[code] for code, _ in top])
+            ordered = sorted(zip(scores, (code for code, _ in top), strict=True), reverse=True)
+            kept = [(code, round(score, 4)) for score, code in ordered if score >= reranker.min_score][:5]
+            return kept, (ordered[0][0] if ordered else 0.0)
+
+        rankers["vector_rerank"] = (reranked, reranker.min_score)
+    return rankers
+
+
+def _summarize(method, rank, threshold, cases):
     rows = []
-    for item in policy_gold_set():
-        retrieved = keyword_search(clauses, item["scenario"], limit=5)
-        predicted = [result.clause.clause_id for result in retrieved]
-        expected = item["clause"]
+    for item in cases:
+        ranked, top_score = rank(item["scenario"])
         rows.append(
             {
                 "scenario": item["scenario"],
-                "expectedClause": expected or None,
+                "expectedClause": item["clause"] or None,
                 "expectedVerdict": item["verdict"],
-                "retrieved": predicted,
-                "score": retrieved[0].score if retrieved else 0,
+                "retrieved": [code for code, _ in ranked],
+                "score": round(float(top_score), 4),
             }
         )
-    predictions = [(item["expectedClause"] is not None, item["score"]) for item in rows]
-    matrix = confusion(predictions, MIN_KEYWORD_SCORE)
-    thresholds = sorted({score for _, score in predictions if score}, reverse=True)
+    predictions = [(row["expectedClause"] is not None, row["score"]) for row in rows]
+    matrix = confusion(predictions, threshold)
     curve = []
-    for threshold in thresholds:
-        result = confusion(predictions, threshold)
+    for cut in sorted({score for _, score in predictions}, reverse=True):
+        result = confusion(predictions, cut)
         tp = result["truePositive"]
         curve.append(
             {
-                "threshold": threshold,
+                "threshold": cut,
                 "precision": ratio(tp, tp + result["falsePositive"]),
                 "recall": ratio(tp, tp + result["falseNegative"]),
             }
         )
-    covered = [item for item in rows if item["expectedClause"]]
-    cited = [item for item in rows if item["retrieved"]]
+    covered = [row for row in rows if row["expectedClause"]]
+    cited = [row for row in rows if row["retrieved"]]
+
+    def hit_at(k):
+        return ratio(sum(row["expectedClause"] in row["retrieved"][:k] for row in covered), len(covered))
+
+    reciprocal = [
+        1 / (row["retrieved"].index(row["expectedClause"]) + 1) if row["expectedClause"] in row["retrieved"] else 0
+        for row in covered
+    ]
     return {
-        "corpus": "Fictional Procure-to-Pay Policy v1.0",
-        "method": "Keyword retrieval",
+        "key": method,
+        "method": METHOD_LABELS[method],
         "cases": rows,
         "confusion": matrix,
         "precisionRecall": curve,
-        "hitAt5": ratio(sum(item["expectedClause"] in item["retrieved"] for item in covered), len(covered)),
-        "topCitationAccuracy": ratio(sum(item["retrieved"][0] == item["expectedClause"] for item in cited), len(cited)),
+        "hitAt1": hit_at(1),
+        "hitAt3": hit_at(3),
+        "hitAt5": hit_at(5),
+        "mrr": ratio(sum(reciprocal), len(reciprocal)),
+        "topCitationAccuracy": ratio(sum(row["retrieved"][0] == row["expectedClause"] for row in cited), len(cited)),
         "retrievalRefusalRate": ratio(matrix["trueNegative"], matrix["trueNegative"] + matrix["falsePositive"]),
+    }
+
+
+def evaluate_retrieval() -> dict:
+    return _evaluate_retrieval(
+        settings.POLICY_EMBEDDINGS, settings.POLICY_EMBEDDING_MODEL, settings.POLICY_RERANKER, settings.POLICY_RERANKER_MODEL
+    )
+
+
+@cache
+def _evaluate_retrieval(*config) -> dict:
+    """Score every available retrieval method on the gold set. The primary result is the one findings use."""
+    clauses = gold_clauses()
+    cases = policy_gold_set()
+    rankers = {"keyword": _keyword_ranker(clauses)}
+    embedder = get_embedder()
+    if embedder is not None:
+        rankers.update(_vector_rankers(clauses, embedder, get_reranker()))
+    results = {method: _summarize(method, rank, threshold, cases) for method, (rank, threshold) in rankers.items()}
+    primary_key = next(key for key in ("vector_rerank", "vector", "keyword") if key in results)
+    primary = results[primary_key]
+    return {
+        **primary,
+        "corpus": "Fictional Procure-to-Pay Policy v1.0",
+        "embeddingModel": embedder.name if embedder else None,
+        "rerankerModel": get_reranker().name if embedder is not None and get_reranker() else None,
+        "comparison": [
+            {key: value for key, value in result.items() if key not in {"cases", "precisionRecall"}}
+            for result in results.values()
+        ],
     }
 
 

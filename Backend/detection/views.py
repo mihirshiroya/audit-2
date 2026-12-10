@@ -14,6 +14,7 @@ from audits.models import AuditEngagement
 from common.pagination import StandardPagination
 from common.schema import ApiError
 from datasets.models import DatasetVersion
+from monitoring.tasks import dispatch_run
 from organizations.models import Department
 from organizations.scope import InOrganization
 
@@ -31,7 +32,7 @@ from .serializers import (
     rule_payload,
     run_detail,
 )
-from .services import RunError, create_run, execute_run, latest_loaded_version, review_finding
+from .services import RunError, create_run, latest_loaded_version, review_finding
 
 FINDING_ORDERING = {
     "riskScore": "risk_score",
@@ -74,9 +75,9 @@ class EngagementRuns(RunAccess, APIView):
         return success("Runs", [RunSerializer(run).data for run in runs.order_by("-number")[:50]])
 
     @extend_schema(
-        summary="Start a persisted audit run (runs synchronously until async execution is added)",
+        summary="Start a persisted audit run (201 when it ran inline, 202 when queued on Celery; poll /runs/{id})",
         request=StartRunSerializer,
-        responses={201: OpenApiTypes.OBJECT, 400: ApiError, 404: ApiError, 409: ApiError},
+        responses={201: OpenApiTypes.OBJECT, 202: OpenApiTypes.OBJECT, 400: ApiError, 404: ApiError, 409: ApiError},
     )
     def post(self, request, engagement_id):
         engagement = self._engagement(request, engagement_id)
@@ -99,7 +100,8 @@ class EngagementRuns(RunAccess, APIView):
             run = create_run(engagement=engagement, dataset_version=version, actor=request.user)
         except RunError as error:
             return failure(str(error), status=409)
-        execute_run(run)
+        if dispatch_run(run):
+            return success("Run queued", run_detail(AuditRun.objects.get(pk=run.pk)), status=202)
         return success("Run finished", run_detail(AuditRun.objects.get(pk=run.pk)), status=201)
 
 

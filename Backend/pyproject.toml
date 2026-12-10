@@ -24,6 +24,11 @@ dependencies = [
     "scikit-learn==1.7.2",
     "xgboost==3.4.1",
     "numpy==2.3.1",
+    "pgvector==0.4.1",
+    "fastembed==0.7.3",
+    "celery[redis]==5.7.0",
+    "langgraph==1.3.1",
+    "fastmcp==4.2.8",
 ]
 
 [dependency-groups]
@@ -45,13 +50,13 @@ python_files = ["test_*.py", "tests.py"]
 addopts = "--strict-markers"
 testpaths = [
     "accounts", "common", "organizations", "audits", "datasets", "ledger", "detection", "policies", "ai", "reports",
-    "cases", "controls", "remediation",
+    "cases", "controls", "remediation", "ml", "monitoring", "assistant",
 ]
 
 [tool.coverage.run]
 source = [
     "accounts", "common", "config", "organizations", "audits", "datasets", "ledger", "detection", "policies", "ai",
-    "reports", "cases", "controls", "remediation",
+    "reports", "cases", "controls", "remediation", "ml", "monitoring", "assistant",
 ]
 omit = ["*/migrations/*", "*/tests/*", "config/asgi.py", "config/wsgi.py"]
 

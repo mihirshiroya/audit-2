@@ -43,3 +43,30 @@ class GeneratedReport(models.Model):
 
     def __str__(self):
         return f"{self.title} v{self.version}"
+
+
+class ReportJob(models.Model):
+    """A report request queued on Celery. Poll GET /reports/jobs/{id}; `report` is set once it completes."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        RUNNING = "running", "Running"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="+")
+    engagement = models.ForeignKey("audits.AuditEngagement", on_delete=models.PROTECT, related_name="+")
+    format = models.CharField(max_length=8, choices=GeneratedReport.Format.choices)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.QUEUED)
+    report = models.ForeignKey(GeneratedReport, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    error = models.CharField(max_length=300, blank=True)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.format} report job {self.status}"

@@ -3,6 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "drf_spectacular",
+    "common",
     "accounts",
     "organizations",
     "audits",
@@ -52,6 +54,9 @@ INSTALLED_APPS = [
     "cases",
     "controls",
     "remediation",
+    "ml",
+    "monitoring",
+    "assistant",
 ]
 # Only used to render report documents; no context processors are needed.
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True, "OPTIONS": {}}]
@@ -82,6 +87,8 @@ DATABASES = {
 if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ImproperlyConfigured("DATABASE_URL must point to PostgreSQL.")
 DATABASES["default"].setdefault("OPTIONS", {})["client_encoding"] = "UTF8"
+# template0 lets the test database be UTF8 even when the server's template1 was created with another encoding.
+DATABASES["default"]["TEST"] = {"CHARSET": "UTF8", "TEMPLATE": "template0"}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 PASSWORD_HASHERS = [
@@ -124,6 +131,55 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
 GEMINI_MAX_REQUESTS_PER_RUN = int(os.getenv("GEMINI_MAX_REQUESTS_PER_RUN", "50"))
+
+# Policy retrieval (RAG v2). Models run locally through fastembed and are downloaded once into MODEL_CACHE_DIR.
+POLICY_EMBEDDINGS = os.getenv("POLICY_EMBEDDINGS", "fastembed")  # fastembed | hashing | off
+POLICY_EMBEDDING_MODEL = os.getenv("POLICY_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
+POLICY_RERANKER = os.getenv("POLICY_RERANKER", "fastembed")  # fastembed | off
+POLICY_RERANKER_MODEL = os.getenv("POLICY_RERANKER_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2")
+MODEL_CACHE_DIR = Path(os.getenv("MODEL_CACHE_DIR", BASE_DIR / "var" / "models"))
+
+# Background work (PRD §FR8). With REDIS_URL set, runs and scheduled checks go to a Celery worker; without it every
+# task runs inline, so the app works with only PostgreSQL. The polling API is the same either way.
+REDIS_URL = os.getenv("REDIS_URL", "")
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_SOFT_TIME_LIMIT = 600
+CELERY_TASK_TIME_LIMIT = 660
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TIMEZONE = "Asia/Kolkata"
+CELERY_BEAT_SCHEDULE = {
+    "daily-detection": {
+        "task": "monitoring.tasks.run_scheduled_check",
+        "schedule": crontab(hour=6, minute=0),
+        "args": ("daily_detection",),
+    },
+    "daily-remediation": {
+        "task": "monitoring.tasks.run_scheduled_check",
+        "schedule": crontab(hour=6, minute=15),
+        "args": ("daily_remediation",),
+    },
+    "weekly-vendor-risk": {
+        "task": "monitoring.tasks.run_scheduled_check",
+        "schedule": crontab(hour=7, minute=0, day_of_week="mon"),
+        "args": ("weekly_vendor_risk",),
+    },
+    "weekly-drift": {
+        "task": "monitoring.tasks.run_scheduled_check",
+        "schedule": crontab(hour=7, minute=15, day_of_week="mon"),
+        "args": ("weekly_drift",),
+    },
+    "monthly-risk-summary": {
+        "task": "monitoring.tasks.run_scheduled_check",
+        "schedule": crontab(hour=8, minute=0, day_of_month="1"),
+        "args": ("monthly_risk_summary",),
+    },
+}
 
 # Sign-in, registration and reset attempts per client IP. The full Playwright suite signs in more often than this.
 AUTH_THROTTLE_RATE = os.getenv("AUTH_THROTTLE_RATE", "10/min")

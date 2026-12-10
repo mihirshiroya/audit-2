@@ -5,8 +5,11 @@ from uuid import uuid4
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from pgvector.django import HnswIndex, VectorField
 
 from organizations.models import Organization
+
+from .embeddings import DIMENSIONS
 
 
 class Policy(models.Model):
@@ -91,3 +94,30 @@ class PolicyClause(models.Model):
 
     def __str__(self):
         return f"{self.clause_id} ({self.version_id})"
+
+
+class ClauseEmbedding(models.Model):
+    """One vector per clause and embedding model, searched by cosine distance with an HNSW index (pgvector)."""
+
+    id = models.BigAutoField(primary_key=True)
+    clause = models.ForeignKey(PolicyClause, on_delete=models.CASCADE, related_name="embeddings")
+    model = models.CharField(max_length=80)
+    vector = VectorField(dimensions=DIMENSIONS)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["clause", "model"], name="policies_embedding_clause_model_unique"),
+        ]
+        indexes = [
+            HnswIndex(
+                name="policies_embedding_hnsw",
+                fields=["vector"],
+                m=16,
+                ef_construction=64,
+                opclasses=["vector_cosine_ops"],
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.model} for {self.clause_id}"

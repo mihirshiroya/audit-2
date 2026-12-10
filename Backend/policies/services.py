@@ -11,6 +11,7 @@ from audits.events import record_event
 
 from .models import Policy, PolicyClause, PolicyVersion
 from .parsing import ParseError, parse_document
+from .retrieval import index_clauses
 
 MAX_POLICY_BYTES = 5 * 1024 * 1024
 EXTENSIONS = {".txt": "txt", ".pdf": "pdf", ".docx": "docx"}
@@ -108,6 +109,7 @@ def create_policy_version(
             )
             for position, clause in enumerate(document.clauses)
         )
+        index_clauses(version.clauses.all())
         record_event(
             organization=organization,
             actor=actor,

@@ -5,6 +5,7 @@ import { Button } from '../../components/primitives/button';
 import { EmptyState, ErrorState, PageSkeleton } from '../../components/workspace/Feedback';
 import { StatusBadge } from '../../components/workspace/StatusBadge';
 import { Field, FormError, Header } from './AssuranceLayout';
+import { ModelSettingsPanel } from './ModelSettings';
 import { formText, inputClass, readForm } from './form';
 
 const ruleKey = ['settings', 'rules'] as const;
@@ -52,6 +53,7 @@ export default function RuleSettings() {
   const rules = useQuery({ queryKey: ruleKey, queryFn: ({ signal }) => assuranceApi.rules(signal) });
   return <section className="grid gap-5">
     <Header title="Rule settings" description="Threshold and enablement changes create a new rule version for your organization. New runs use the current versions." />
+    <ModelSettingsPanel />
     {rules.isPending && <PageSkeleton label="Loading rule settings" />}
     {rules.isError && <ErrorState title="Unable to load rules" onRetry={() => void rules.refetch()} />}
     {rules.data?.length === 0 && <EmptyState title="No detection rules available" />}

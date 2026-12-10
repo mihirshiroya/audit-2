@@ -8,6 +8,7 @@ import { CitationCard } from '../../components/findings/CitationCard';
 import { EvidenceTable } from '../../components/findings/EvidenceTable';
 import { FINDING_STATUS_LABELS, FINDING_STATUS_TONE, SEVERITY_LABELS, SEVERITY_TONE } from '../../components/findings/labels';
 import { DecisionPanel } from '../../components/findings/DecisionPanel';
+import { MlScorePanel } from '../../components/findings/MlScorePanel';
 import { ReviewPanel } from '../../components/findings/ReviewPanel';
 import { ReviewTimeline } from '../../components/findings/ReviewTimeline';
 import { RuleCard } from '../../components/findings/RuleCard';
@@ -92,6 +93,9 @@ export default function FindingDetail() {
           </div>
           <h1 className="text-3xl font-semibold tracking-tight text-balance">{data.title}</h1>
           <p className="mt-2 font-mono text-xs text-muted-foreground">{data.rule.code} · {data.rule.name}</p>
+          <Link to={`/assistant?finding=${data.id}`} className="mt-3 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
+            Ask the assistant about this finding
+          </Link>
         </div>
         <div className="w-56"><RiskScore score={data.riskScore} /></div>
       </header>
@@ -121,6 +125,7 @@ export default function FindingDetail() {
         </div>
         <aside className="flex min-w-0 flex-col gap-6" aria-label="Rule and review">
           <RuleCard rule={data.rule} thresholds={data.thresholds} />
+          {data.mlScore && <MlScorePanel score={data.mlScore} />}
           <div className="grid gap-2">
             <Button asChild variant="outline"><Link to={`/investigations/new?finding=${data.id}`}>Open investigation</Link></Button>
             {capabilities.data?.capabilities.includes('assign_remediation') &&

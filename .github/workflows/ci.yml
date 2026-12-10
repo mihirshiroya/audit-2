@@ -25,6 +25,7 @@ jobs:
           POSTGRES_DB: audit_copilot
           POSTGRES_USER: audit
           POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
         ports:
           - 5432:5432
         options: >-
