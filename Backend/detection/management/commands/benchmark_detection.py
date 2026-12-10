@@ -189,6 +189,7 @@ class Command(BaseCommand):
             "findings": len(findings),
             "evaluation": evaluation,
             "ruleExecutions": executions,
+            "ml": (run.summary or {}).get("ml"),
             "citation": citation,
             "latency": latency,
             "report": {

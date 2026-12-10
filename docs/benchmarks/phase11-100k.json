@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-10",
+  "rows": 100000,
+  "seed": 7,
+  "acceptedTransactions": 100000,
+  "ingestionSeconds": 68.39,
+  "detectionSeconds": 74.94,
+  "runStatus": "completed",
+  "findings": 2740,
+  "evaluation": {
+    "transactions": 100000,
+    "anomalies": 2301,
+    "flagged": 2704,
+    "truePositives": 2254,
+    "falsePositives": 450,
+    "recall": 0.9796,
+    "precision": 0.8336,
+    "falsePositiveRate": 0.0046,
+    "byRule": {
+      "R-001": {
+        "flagged": 199,
+        "truePositives": 199
+      },
+      "R-002": {
+        "flagged": 468,
+        "truePositives": 466
+      },
+      "R-003": {
+        "flagged": 199,
+        "truePositives": 199
+      },
+      "R-004": {
+        "flagged": 379,
+        "truePositives": 289
+      },
+      "R-005": {
+        "flagged": 212,
+        "truePositives": 212
+      },
+      "R-006": {
+        "flagged": 199,
+        "truePositives": 199
+      },
+      "R-007": {
+        "flagged": 379,
+        "truePositives": 19
+      },
+      "R-009": {
+        "flagged": 199,
+        "truePositives": 199
+      },
+      "R-010": {
+        "flagged": 199,
+        "truePositives": 199
+      },
+      "R-013": {
+        "flagged": 206,
+        "truePositives": 206
+      },
+      "R-014": {
+        "flagged": 198,
+        "truePositives": 198
+      }
+    }
+  },
+  "ruleExecutions": {
+    "R-001": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 765
+    },
+    "R-002": {
+      "status": "completed",
+      "hits": 192,
+      "ms": 1146
+    },
+    "R-003": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 898
+    },
+    "R-004": {
+      "status": "completed",
+      "hits": 379,
+      "ms": 1484
+    },
+    "R-005": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 866
+    },
+    "R-006": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 690
+    },
+    "R-007": {
+      "status": "completed",
+      "hits": 379,
+      "ms": 1691
+    },
+    "R-008": {
+      "status": "completed",
+      "hits": 0,
+      "ms": 358
+    },
+    "R-009": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 1036
+    },
+    "R-010": {
+      "status": "completed",
+      "hits": 199,
+      "ms": 843
+    },
+    "R-011": {
+      "status": "completed",
+      "hits": 193,
+      "ms": 1234
+    },
+    "R-013": {
+      "status": "completed",
+      "hits": 205,
+      "ms": 906
+    },
+    "R-014": {
+      "status": "completed",
+      "hits": 198,
+      "ms": 1473
+    }
+  },
+  "citation": {
+    "ruleMappingResolved": 1.0,
+    "findingsChecked": 2740,
+    "ai": {
+      "evaluated": 0,
+      "verified": 0,
+      "accuracy": null,
+      "status": "disabled"
+    }
+  },
+  "latency": {
+    "requests": 75,
+    "overallP95Ms": 212.5,
+    "transactionsP95Ms": 97.2,
+    "findingsP95Ms": 30.0,
+    "dashboardP95Ms": 262.0
+  },
+  "report": {
+    "status": 201,
+    "seconds": 1.09,
+    "pages": 5
+  },
+  "targets": {
+    "detectionUnder60s": false,
+    "recallAtLeast0.9": true,
+    "falsePositiveRateUnder5pct": true,
+    "apiP95Under500ms": true,
+    "reportUnder15s": true,
+    "citationAccuracy": null
+  },
+  "generationSeconds": 41.45,
+  "environment": {
+    "cpus": 2,
+    "memoryMb": 4284,
+    "swapMb": 6144,
+    "swapUsedPeakMb": 322,
+    "postgres": "16 + pgvector, local socket",
+    "debug": false,
+    "gemini": "disabled",
+    "note": "Run with 6 GB swap added; without swap the first attempt was OOM-killed at 3.1 GB RSS during scoring (DJANGO_DEBUG=true)."
+  },
+  "profile": {
+    "peakRssMb": 3103,
+    "stagesSeconds": {
+      "generation": 41.45,
+      "validateAndLoad": 66.6,
+      "contextLoad": 32.4,
+      "rules": 15.2,
+      "mlScoring": 27.3,
+      "executeRunTotal": 74.9,
+      "evaluation": 0.3,
+      "citationCheck": 581.0,
+      "latencyProbe": 3.7,
+      "wallTotal": 773.1
+    },
+    "contextLoadRssDeltaMb": 2285,
+    "mlBuildFeaturesSeconds": 4.2,
+    "mlScoreMatrixSeconds": 9.7
+  },
+  "missedTargets": [
+    "detectionUnder60s"
+  ]
+}

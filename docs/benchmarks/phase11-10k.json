@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-10",
+  "rows": 10000,
+  "seed": 7,
+  "acceptedTransactions": 10000,
+  "ingestionSeconds": 6.57,
+  "detectionSeconds": 7.55,
+  "runStatus": "completed",
+  "findings": 280,
+  "evaluation": {
+    "transactions": 10000,
+    "anomalies": 230,
+    "flagged": 276,
+    "truePositives": 224,
+    "falsePositives": 52,
+    "recall": 0.9739,
+    "precision": 0.8116,
+    "falsePositiveRate": 0.0053,
+    "byRule": {
+      "R-001": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-002": {
+        "flagged": 48,
+        "truePositives": 47
+      },
+      "R-003": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-004": {
+        "flagged": 38,
+        "truePositives": 29
+      },
+      "R-005": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-006": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-007": {
+        "flagged": 44,
+        "truePositives": 2
+      },
+      "R-009": {
+        "flagged": 19,
+        "truePositives": 19
+      },
+      "R-010": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-013": {
+        "flagged": 20,
+        "truePositives": 20
+      },
+      "R-014": {
+        "flagged": 19,
+        "truePositives": 19
+      }
+    }
+  },
+  "ruleExecutions": {
+    "R-001": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 75
+    },
+    "R-002": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 96
+    },
+    "R-003": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 70
+    },
+    "R-004": {
+      "status": "completed",
+      "hits": 38,
+      "ms": 114
+    },
+    "R-005": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 66
+    },
+    "R-006": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 46
+    },
+    "R-007": {
+      "status": "completed",
+      "hits": 44,
+      "ms": 135
+    },
+    "R-008": {
+      "status": "completed",
+      "hits": 0,
+      "ms": 30
+    },
+    "R-009": {
+      "status": "completed",
+      "hits": 19,
+      "ms": 71
+    },
+    "R-010": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 63
+    },
+    "R-011": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 151
+    },
+    "R-013": {
+      "status": "completed",
+      "hits": 20,
+      "ms": 89
+    },
+    "R-014": {
+      "status": "completed",
+      "hits": 19,
+      "ms": 121
+    }
+  },
+  "ml": {
+    "psi": {
+      "weekend": 0.0,
+      "gl_zscore": 0.0017,
+      "month_end": 0.0,
+      "log_amount": 0.0027,
+      "po_missing": 0.0005,
+      "address_match": 0.0,
+      "self_approval": 0.0,
+      "invoice_po_gap": 0.0,
+      "amount_to_limit": 0.0047,
+      "duplicate_count": 0.0,
+      "receipt_missing": 0.0,
+      "vendor_age_days": 0.1131,
+      "benford_deviation": 0.019,
+      "bank_change_recency": 0.0134,
+      "vendor_prior_payments": 0.0726
+    },
+    "bands": {
+      "low": 9724,
+      "high": 100,
+      "medium": 176
+    },
+    "drift": [
+      {
+        "psi": 0.1131,
+        "label": "Vendor age (days)",
+        "level": "moderate",
+        "feature": "vendor_age_days"
+      }
+    ],
+    "scored": 10000,
+    "weights": {
+      "xgb": 0.2,
+      "rule": 0.5,
+      "isolation": 0.3
+    },
+    "fairness": {
+      "disparities": [],
+      "overallRate": 0.0308,
+      "byDepartment": {
+        "AP": 0.0344,
+        "HR": 0.0322,
+        "IT": 0.0352,
+        "QA": 0.0273,
+        "WH": 0.0325,
+        "FIN": 0.0224,
+        "MNT": 0.0321,
+        "RND": 0.0276,
+        "SCM": 0.0262,
+        "PROC": 0.0314,
+        "PROD": 0.0253,
+        "SALES": 0.0426
+      }
+    },
+    "threshold": 33.0,
+    "modelVersion": "ml-v1",
+    "aboveThreshold": 308,
+    "configurationVersion": 1,
+    "aboveThresholdWithoutRuleHit": 27
+  },
+  "citation": {
+    "ruleMappingResolved": 1.0,
+    "findingsChecked": 280,
+    "ai": {
+      "evaluated": 0,
+      "verified": 0,
+      "accuracy": null,
+      "status": "disabled"
+    }
+  },
+  "latency": {
+    "requests": 75,
+    "overallP95Ms": 53.0,
+    "transactionsP95Ms": 42.3,
+    "findingsP95Ms": 24.3,
+    "dashboardP95Ms": 55.4
+  },
+  "report": {
+    "status": 201,
+    "seconds": 0.68,
+    "pages": 5
+  },
+  "targets": {
+    "detectionUnder60s": true,
+    "recallAtLeast0.9": true,
+    "falsePositiveRateUnder5pct": true,
+    "apiP95Under500ms": true,
+    "reportUnder15s": true,
+    "citationAccuracy": null
+  },
+  "generationSeconds": 2.42
+}

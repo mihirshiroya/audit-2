@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "gen:api": "openapi-typescript http://localhost:5000/api/schema/ --output src/api/schema.d.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:record": "playwright test --config playwright.demo.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
